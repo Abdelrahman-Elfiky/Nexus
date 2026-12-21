@@ -1,7 +1,7 @@
 // OFFLINE tests: tokens are signed with a key generated here, NOT by Clerk. The Clerk SDK's real verification
 // code runs (via jwtKey); only the membership lookup is replaced.
 import { createSign, generateKeyPairSync, randomBytes } from "node:crypto";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import { createApp, listen } from "../src/app.mjs";
 import { createSessionVerifier, createVerifier } from "../src/auth.mjs";
 import { ROOT, SCOPES } from "../src/config.mjs";
@@ -48,6 +48,7 @@ export function allowMcp(consent, user = "user_alice", org = "org_a", clientId =
 export async function start(port, { hub = undefined, devLoopback = false, env = undefined, store: shared = undefined, chat = {} } = {}) {
   const resource = `http://localhost:${port}/mcp`;
   const members = new Set(["user_alice|org_a", "user_bob|org_b"]);
+  mkdirSync(`${ROOT}.state`, { recursive: true }); // runtime folder, not in Git: tests create it
   const dir = mkdtempSync(`${ROOT}.state/test-`);
   const store = shared ?? new Store(`${dir}/store.json`);
   const logs = [];

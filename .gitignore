@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 .state/
+.state-test-launcher/
 .claude-profile/
 secrets/
 data/

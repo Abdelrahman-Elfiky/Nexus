@@ -14,7 +14,7 @@ OAuth client and tests. It is throwaway code, not the Nexus product.
 | `test/` | offline tests (own signing key), Claude Code handshake, `dryrun/` stand-in rehearsal |
 
 ## Setup from a clean checkout
-These steps have **not** been run end to end from a fresh clone, so a clone is not yet known to run.
+Steps 1 to 4 and the tests were run from a fresh clone on Windows with Node 22.14. Real Clerk sign-in was not.
 
 **Needs:** Node.js 22.14 or newer with npm. The credential and Clerk setup scripts for real sign-in also need Windows (DPAPI).
 
@@ -32,8 +32,27 @@ These steps have **not** been run end to end from a fresh clone, so a clone is n
   version, refuses anything that does not match the SHA-512 pinned in `scripts/clerk-pin.mjs`, and only then unpacks
   it into `vendor/clerk-js-6.50.5/`. It exits with a non-zero code on failure and will not overwrite differing files
   without `--replace`. The server still serves only the files allowed in `src/static.mjs`.
-- **Not in Git, created by you:** `secrets\` (see `CLERK-SETUP.md`). `config.json` holds public development values.
+- `config.json` holds public development values.
 - `scripts/sync-vendor.mjs` is not part of setup: it replaces the committed Nexus files.
+
+### Local folders and secrets
+None of these is in Git. They hold runtime state or secrets and are ignored.
+
+| Folder | Holds | Created by |
+|---|---|---|
+| `.state/`, `.state-test-launcher/` | temporary test and launcher files | the tests and scripts themselves; nothing to do by hand |
+| `data/` | the local store and server state | the server, when it runs |
+| `secrets/` | the DPAPI-protected Clerk secret | `scripts/set-secret.ps1`, run by you |
+
+**Real local backend.** It needs your own Clerk **development** secret key. Follow `CLERK-SETUP.md`, then run
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\set-secret.ps1` and paste the key at the hidden prompt.
+The key is not in Git because anyone holding it can act on your Clerk instance; the protected file is also tied to one
+Windows user. A clean clone therefore **cannot start** `src/server.mjs`: with no secret it exits before listening, and
+there is no default or fallback value.
+
+**Automated tests** need no real credentials. They sign tokens with a key generated per run, fake the membership
+lookup, and write any synthetic secret only into a temporary copy under `.state/`. They are Windows-only where DPAPI is
+used.
 
 Run offline checks: `npm test` · `node test/claude-handshake.mjs` · `node test/dryrun/dryrun.mjs`
 Type check (uses the compiler already in the Nexus project, read-only):

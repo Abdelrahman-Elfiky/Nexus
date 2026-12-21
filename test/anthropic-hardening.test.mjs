@@ -16,7 +16,12 @@ import { message, text } from "./fake-anthropic.mjs";
 const KEY = "sk-ant-dummy-key-for-local-tests-0000";
 const connects = []; const origConnect = net.Socket.prototype.connect, origFetch = globalThis.fetch; let trapped = 0;
 let dir;
+// Names only, never contents. The folder may hold the developer's own secret, or not exist at all.
+const secretNames = () => (existsSync(`${ROOT}secrets`) ? readdirSync(`${ROOT}secrets`).sort() : []);
+let secretsBefore;
 before(() => {
+  secretsBefore = secretNames();
+  mkdirSync(`${ROOT}.state`, { recursive: true });
   net.Socket.prototype.connect = function (...a) { const f = Array.isArray(a[0]) ? a[0][0] : a[0]; connects.push(JSON.stringify(typeof f === "object" ? { h: f?.host, p: f?.port } : { p: f })); return origConnect.apply(this, a); };
   globalThis.fetch = () => { trapped++; throw new Error("TRAP: real fetch must never be used in this file"); };
   dir = mkdtempSync(`${ROOT}.state/hardening-`);
@@ -229,5 +234,5 @@ test("nothing in src can activate the Anthropic provider: no server, app, store 
 
 test("no network and no credentials were touched by this file", () => {
   assert.equal(trapped, 0, "the global fetch trap was never hit"); assert.deepEqual(connects, [], "no TCP connection was attempted");
-  assert.ok(!existsSync(ANTHROPIC_KEY_FILE)); assert.deepEqual(readdirSync(`${ROOT}secrets`), ["clerk-secret.dpapi"]);
+  assert.ok(!existsSync(ANTHROPIC_KEY_FILE)); assert.deepEqual(secretNames(), secretsBefore, "this file added or removed nothing in secrets/");
 });
