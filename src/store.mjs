@@ -11,6 +11,9 @@ const empty = () => ({ dashboards: {}, roles: {}, revoked: {}, seeded: {} });
 
 const newId = () => randomUUID().replaceAll("-", "").slice(0, 16);
 const isOwner = (actor, doc) => doc.orgId === actor.orgId && doc.ownerId === actor.userId;
+/** Every mutator of owned records needs both halves of an identity from its caller. */
+const trusted = (actor) => [actor?.userId, actor?.orgId].every((x) => typeof x === "string" && x !== "");
+const forbidden = () => ({ ok: false, reason: "forbidden", path: "$", message: "Not allowed." });
 const ownedBy = (actor, table) => Object.entries(table).filter(([, v]) => isOwner(actor, v)).map(([id, v]) => ({ id, ...v }));
 const notFound = () => ({ ok: false, reason: "not_found", path: "$", message: "Not found." });
 const limit = (what, max) => ({ ok: false, reason: "limit", path: "$", message: `You can have at most ${max} ${what}.` });
@@ -28,9 +31,10 @@ export class Store {
   write(data) { writeFileSync(`${this.path}.tmp`, JSON.stringify(data, null, 2)); renameSync(`${this.path}.tmp`, this.path); }
   change(fn) { const d = this.read(); const out = fn(d); this.write(d); return out; }
 
-  role(userId, orgId) { return this.read().roles[`${userId}|${orgId}`] ?? "editor"; }
+  // Write access is only ever what was recorded: no record (or an unreadable one) means viewer.
+  role(userId, orgId) { return this.read().roles[`${userId}|${orgId}`] === "editor" ? "editor" : "viewer"; }
   setRole(userId, orgId, role) { this.change((d) => { d.roles[`${userId}|${orgId}`] = role; }); }
-  isRevoked(userId, clientId) { return this.read().revoked[`${userId}|${clientId}`] === true; }
+  isRevoked(userId, clientId) { const r = this.read().revoked, k = `${userId}|${clientId}`; return Object.hasOwn(r, k) && r[k] !== false; }
   // Every disconnect or reconnect gets a new mark, so a consent grant made before it can never be used after it.
   setRevoked(userId, clientId, value) { this.change((d) => { d.revoked[`${userId}|${clientId}`] = value; (d.connectionEpochs ??= {})[`${userId}|${clientId}`] = randomUUID(); }); }
   connectionEpoch(userId, clientId) { return this.read().connectionEpochs?.[`${userId}|${clientId}`] ?? ""; }
@@ -48,6 +52,7 @@ export class Store {
   get(id) { const d = this.read().dashboards; return Object.hasOwn(d, id) ? { id, ...d[id] } : null; }
 
   create(actor, definition) {
+    if (!trusted(actor)) return forbidden();
     const id = `d_${randomUUID().slice(0, 12)}`;
     const checked = checkDashboard({ ...definition, id, revision: 1 });
     if (!checked.ok) return checked;
@@ -56,8 +61,10 @@ export class Store {
     this.change((d) => { d.dashboards[id] = { ownerId: actor.userId, orgId: actor.orgId, definition: checked.value }; });
     return { ok: true, value: checked.value };
   }
-  update(id, revision, definition) {
+  update(actor, id, revision, definition) {
+    if (!trusted(actor)) return forbidden();
     const current = this.get(id);
+    if (!current || !isOwner(actor, current)) return notFound();
     if (current.definition.revision !== revision) return { ok: false, reason: "conflict", path: "$.revision" };
     const checked = checkDashboard({ ...definition, id, revision: revision + 1 });
     if (!checked.ok) return checked;
@@ -73,6 +80,9 @@ export class Store {
 
   /** `mine` answers whether a dashboard belongs to the actor; a workspace may only hold those. */
   saveWorkspace(actor, id, revision, title, panels, mine) {
+    if (!trusted(actor)) return forbidden();
+    const existing = this.workspace(id);
+    if (existing && !isOwner(actor, existing)) return notFound();
     const definition = { nws: 1, id, revision, title, panels };
     const checked = checkWorkspace(definition);
     if (!checked.ok) return checked;
@@ -88,6 +98,7 @@ export class Store {
   group(id) { const x = this.read().groups ?? {}; return Object.hasOwn(x, id) ? { id, ...x[id] } : null; }
 
   createDestination(actor, input, options = {}) {
+    if (!trusted(actor)) return forbidden();
     const checked = checkDestinationInput(input, options);
     if (!checked.ok) return checked;
     return this.change((d) => {
@@ -102,6 +113,7 @@ export class Store {
     });
   }
   updateDestination(actor, id, revision, input, options = {}) {
+    if (!trusted(actor)) return forbidden();
     const checked = checkDestinationInput(input, options);
     if (!checked.ok) return checked;
     return this.change((d) => {
@@ -117,6 +129,7 @@ export class Store {
     });
   }
   deleteDestination(actor, id) {
+    if (!trusted(actor)) return forbidden();
     return this.change((d) => {
       const all = d.destinations ??= {};
       if (!Object.hasOwn(all, id) || !isOwner(actor, all[id])) return notFound();
@@ -126,6 +139,7 @@ export class Store {
   }
 
   createGroup(actor, input) {
+    if (!trusted(actor)) return forbidden();
     const checked = checkGroupInput(input);
     if (!checked.ok) return checked;
     return this.change((d) => {
@@ -140,6 +154,7 @@ export class Store {
     });
   }
   updateGroup(actor, id, revision, input) {
+    if (!trusted(actor)) return forbidden();
     const checked = checkGroupInput(input);
     if (!checked.ok) return checked;
     return this.change((d) => {
@@ -154,6 +169,7 @@ export class Store {
   }
   /** Deleting a group only removes the label; the destinations in it stay. */
   deleteGroup(actor, id) {
+    if (!trusted(actor)) return forbidden();
     return this.change((d) => {
       const all = d.groups ??= {};
       if (!Object.hasOwn(all, id) || !isOwner(actor, all[id])) return notFound();
@@ -170,7 +186,10 @@ export class Store {
 
   createWorkspace(actor, title, panels, mine) { return this.saveWorkspace(actor, `w_${randomUUID().slice(0, 12)}`, 1, title, panels, mine); }
   updateWorkspace(actor, id, revision, title, panels, mine) {
-    if (this.workspace(id).definition.revision !== revision) return { ok: false, reason: "conflict", path: "$.revision" };
+    if (!trusted(actor)) return forbidden();
+    const current = this.workspace(id);
+    if (!current || !isOwner(actor, current)) return notFound();
+    if (current.definition.revision !== revision) return { ok: false, reason: "conflict", path: "$.revision" };
     return this.saveWorkspace(actor, id, revision + 1, title, panels, mine);
   }
 }

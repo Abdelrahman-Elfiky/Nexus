@@ -70,7 +70,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     if (!v.ok) { log("refused", { path, reason: v.reason }); return challenge(res, 401, "invalid_token"); }
     const a = await admit(v.principal, { store, isMember });
     if (!a.ok) { log("denied", { path, user: v.principal.userId, reason: a.reason }); return json(res, 403, { error: "forbidden" }); }
-    const actor = a.actor;
+    let actor = a.actor;
     if (actor.scopes.includes(SCOPE_READ)) store.seed(actor.userId, actor.orgId);
 
     if (path.startsWith("/api/")) {
@@ -91,7 +91,9 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     let body;
     const attempted = []; // tools/call names that passed the scope check and are handed to the MCP handler (dry run, B-5.2.1)
     if (req.method === "POST") {
-      body = await read(req);
+      const fresh = await readAs(req, res, actor);
+      if (!fresh) return;
+      ({ body, actor } = fresh);
       if (body === null) return json(res, 400, { error: "invalid or oversized body" });
       // A missing scope is answered at the HTTP level so that a client can ask the user for more.
       for (const m of [body].flat()) {
@@ -107,6 +109,15 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     await toNodeHandler(mcp)(/** @type {any} */ (req), res, body);
   }
 
+  // A body can take as long as its sender likes. Admission is repeated once it has arrived, so that a membership removal,
+  // disconnect or role change in between applies to this request. Answers 403 itself and returns null when refused.
+  async function readAs(req, res, actor) {
+    const body = await read(req);
+    const a = await admit(actor, { store, isMember });
+    if (!a.ok) { log("denied", { path: req.url.split("?")[0], user: actor.userId, reason: a.reason }); json(res, 403, { error: "forbidden" }); return null; }
+    return { body, actor: a.actor };
+  }
+
   // A person's own consent. A verified browser session from this very origin only; no MCP tool and no model output reaches this.
   async function consentRoutes(req, res, actor, url) {
     const [, , , sub, ...rest] = url.pathname.split("/");
@@ -118,7 +129,10 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     if (req.method !== "POST") return json(res, 405, { error: "method_not_allowed" });
     if (req.headers.origin !== `http://${req.headers.host}`) return json(res, 403, { error: "forbidden" });
     if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) return json(res, 415, { error: "unsupported_media_type" });
-    const body = await read(req);
+    const fresh = await readAs(req, res, actor);
+    if (!fresh) return;
+    const { body } = fresh;
+    actor = fresh.actor;
     const allowedKeys = sub === "revoke" ? ["kind", "clientId"] : ["kind", "clientId", "tier", "revision"];
     if (body === null || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((k) => !allowedKeys.includes(k))) return json(res, 400, { error: "invalid" });
     const result = sub === "revoke" ? consent.revoke(actor, body) : consent.grant(actor, body);
@@ -191,7 +205,11 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     else {
       // JSON only: a form post from another site cannot be made to look like this.
       if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) return json(res, 415, { error: "unsupported_media_type" });
-      const body = await read(req);
+      const fresh = await readAs(req, res, actor);
+      if (!fresh) return;
+      const { body } = fresh;
+      actor = fresh.actor;
+      if (!allowedDestination(actor, action, id === undefined ? undefined : one(id)).ok) return json(res, 403, { error: "forbidden" });
       if (body === null || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "invalid", path: "$", message: "Send a JSON object." });
       const save = kind === "destinations" ? "Destination" : "Group";
       if (action === "create") result = store[`create${save}`](actor, body, checkOptions);
@@ -235,7 +253,14 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     // JSON only (a form post from another site cannot look like this). A create may have no body at all.
     const hasBody = action !== "create" || Number(req.headers["content-length"] ?? 0) > 0 || req.headers["transfer-encoding"] !== undefined;
     if (hasBody && !/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) return json(res, 415, { error: "unsupported_media_type" });
-    const body = hasBody ? await read(req) : {};
+    let body = {};
+    if (hasBody) {
+      const fresh = await readAs(req, res, actor);
+      if (!fresh) return;
+      ({ body, actor } = fresh);
+      const again = allowedChat(actor, action, id === undefined ? undefined : chats.get(id));
+      if (!again.ok) return json(res, again.code === "not_found" ? 404 : 403, { error: again.code });
+    }
     if (body === null || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "invalid", message: "Send a JSON object." });
     if (action === "create") {
       const r = chats.create(actor, typeof body.title === "string" ? body.title : "");
@@ -323,7 +348,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     if (!gate.ok) return gate.code === "insufficient_scope" ? challenge(res, 403, gate.code) : json(res, gate.code === "not_found" ? 404 : 403, { error: gate.code });
     const plan = framePlan({ destination, userId: actor.userId, orgId: actor.orgId, nexusOrigin: origin, devLoopback });
     if (!plan.ok) return json(res, plan.code === "not_found" ? 404 : 422, { error: plan.code });
-    const made = tickets.issue({ userId: actor.userId, orgId: actor.orgId, destinationId: destination.id });
+    const made = tickets.issue({ userId: actor.userId, orgId: actor.orgId, destinationId: destination.id, clientId: actor.clientId, epoch: store.connectionEpoch(actor.userId, actor.clientId) });
     if (!made.ok) return json(res, 429, { error: made.code });
     log("view", { user: actor.userId, org: actor.orgId, event: "ticket_issued", destinationId: destination.id });
     return json(res, 200, { src: `/view/${made.ticket}`, expiresInSeconds: 30 });
@@ -339,6 +364,8 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     let member = false;
     try { member = await isMember(t.userId, t.orgId); } catch { /* treated as not a member */ }
     if (!member) return plain(404);
+    // A link issued before a disconnect is dead, also after a later reconnect.
+    if (store.isRevoked(t.userId, t.clientId) || store.connectionEpoch(t.userId, t.clientId) !== t.epoch) return plain(404);
     const plan = framePlan({ destination: store.destination(t.destinationId), userId: t.userId, orgId: t.orgId, nexusOrigin: origin, devLoopback });
     if (!plan.ok) return plain(plan.code === "not_found" ? 404 : 422);
     log("view", { user: t.userId, org: t.orgId, event: "viewer_served", destinationId: t.destinationId });
@@ -355,7 +382,10 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     const who = (tabId) => ({ userId: actor.userId, orgId: actor.orgId, tabId });
     const jsonBody = async () => {
       if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) { json(res, 415, { error: "unsupported_media_type" }); return null; }
-      const body = await read(req);
+      const fresh = await readAs(req, res, actor);
+      if (!fresh) return null;
+      const { body } = fresh;
+      if (!allowedSession(fresh.actor).ok) { json(res, 403, { error: "forbidden" }); return null; }
       if (body === null || typeof body !== "object" || Array.isArray(body) || typeof body.tabId !== "string" || !TAB_ID.test(body.tabId)) { json(res, 400, { error: "invalid" }); return null; }
       return body;
     };
@@ -371,7 +401,12 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
       const link = hub.connect(who(tabId), stream, { closeAt });
       if (!link.ok) { res.end(JSON.stringify({ type: "refused", code: link.code }) + "\n"); return; }
       req.socket.setTimeout(0);
-      res.on("close", link.detach);
+      // Same boundary as a conversation stream: a person who is no longer admitted loses the link at the next re-check.
+      const beat = setInterval(async () => {
+        const a = await admit(actor, { store, isMember }).catch(() => ({ ok: false }));
+        if (!a.ok || !allowedSession(a.actor).ok) { clearInterval(beat); hub.disconnect(who(tabId)); }
+      }, streamBeatMs);
+      res.on("close", () => { clearInterval(beat); link.detach(); });
       return;
     }
     if (req.method === "POST" && a === "state" && b === undefined) {

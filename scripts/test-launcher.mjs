@@ -121,7 +121,14 @@ export async function launch({ cfg, verify, verifySession, isMember, avoidPort, 
   // is the stand-in above, which makes no network call.
   const consent = createConsent({ store, lock, providerIdentity: { vendor: "TEST PROVIDER - NOT CLAUDE", endpoint: "none (no network)", model: "none", account: "none", configVersion: "1" },
     switches: { stamp: () => "test-launcher", on: () => true } });
-  const app = createApp({ verify, verifySession, publishableKey: cfg.publishableKey, isMember, store, consent, issuer: cfg.issuer, resource, log, hub,
+  // This launcher has its own empty store, and a person with no role record only reads. Record the editor role for whoever
+  // really signed in here, unless a role was already recorded. This folder is for testing only.
+  const signedIn = async (header) => {
+    const v = await verifySession(header);
+    if (v.ok && v.principal.orgId) store.change((d) => { d.roles[`${v.principal.userId}|${v.principal.orgId}`] ??= "editor"; });
+    return v;
+  };
+  const app = createApp({ verify, verifySession: signedIn, publishableKey: cfg.publishableKey, isMember, store, consent, issuer: cfg.issuer, resource, log, hub,
     provider: createTestProvider(), devLoopback: env.NEXUS_DEV_LOOPBACK === "1" });
   const server = http.createServer(app);
   await new Promise((res, rej) => { server.once("error", (e) => { lock.release().finally(() => rej(e)); }); server.listen(port, HOST, () => res(undefined)); });   // 127.0.0.1 only; if the port is taken this fails and nothing else is touched

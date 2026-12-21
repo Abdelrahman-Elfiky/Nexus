@@ -15,7 +15,7 @@ import { SessionHub } from "../src/sessions.mjs";
 import { Store } from "../src/store.mjs";
 import { createAnthropicProvider } from "../src/providers/anthropic.mjs";
 import { message, respond, startFake, text, toolUse } from "./fake-anthropic.mjs";
-import { TEST_IDENTITY, allowChat, allowMcp, enableOrg, rpc, sign, start, tool } from "./helpers.mjs";
+import { TEST_IDENTITY, allowChat, allowMcp, enableOrg, rpc, sign, start, tool, editors } from "./helpers.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SECRET = "sk-ant-api03-abcdefghijklmnop";
@@ -28,6 +28,7 @@ const CLIENT = { userId: "user_alice", orgId: "org_a", clientId: "client_test" }
 function service({ dir = tmp(), enable = true } = {}) {
   const state = { time: Date.now(), lock: true, identity: { ...TEST_IDENTITY }, auditOk: true };
   const store = new Store(`${dir}/store.json`);
+  editors(store);
   const real = createAudit(`${dir}/audit.jsonl`);
   const audit = { append: (e, f) => state.auditOk && real.append(e, f) };
   const switches = createSwitches(`${dir}/switches.json`, { audit, now: () => state.time });

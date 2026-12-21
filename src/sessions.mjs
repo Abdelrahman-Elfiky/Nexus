@@ -144,6 +144,7 @@ export class SessionHub {
     if (!actor || typeof actor.userId !== "string" || typeof actor.orgId !== "string" || !Array.isArray(actor.scopes)) return Promise.resolve(fail("forbidden"));
     if (!actor.scopes.includes(SCOPE_WRITE) || actor.role !== "editor") return Promise.resolve(fail("forbidden"));
     if (!COMMAND_TYPES.includes(spec?.type)) return Promise.resolve(fail("invalid"));
+    if (signal?.aborted) return Promise.resolve(fail("cancelled"));
     if (spec.type === "open") {
       if (typeof spec.destinationId !== "string" || !ID.test(spec.destinationId)) return Promise.resolve(fail("invalid"));
       // Another person's destination is the same as a missing one.

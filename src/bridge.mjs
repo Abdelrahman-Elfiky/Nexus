@@ -41,6 +41,8 @@ export function createToolBridge({ actor, store, hub, tabId: boundTab = null, re
       if (!fresh) return { ok: false, error: "not_authorized" };
       const who = chatActor(actor, fresh);
       if (!allowedNames(who).includes(name)) return { ok: false, error: "forbidden" };
+      // The turn may have been stopped while authorization was being re-checked: then nothing runs.
+      if (signal?.aborted) return { ok: false, error: "cancelled" };
       // One controller for this call: the turn's cancel and the call's own timeout both withdraw a command that was not sent yet.
       const ctl = new AbortController();
       const entry = build(who, ctl.signal).get(name);

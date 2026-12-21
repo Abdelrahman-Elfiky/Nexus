@@ -28,14 +28,14 @@ export class ViewerTickets {
     for (const [u, l] of this.recent) { const keep = l.filter((x) => t - x < 60000); if (keep.length) this.recent.set(u, keep); else this.recent.delete(u); }
   }
   /** @returns {{ok:true, ticket:string} | {ok:false, code:string}} */
-  issue({ userId, orgId, destinationId }) {
+  issue({ userId, orgId, destinationId, clientId, epoch }) {
     this.#prune();
     if (typeof userId !== "string" || typeof orgId !== "string" || typeof destinationId !== "string" || !ID.test(destinationId)) return { ok: false, code: "invalid" };
     const recent = this.recent.get(userId) ?? [];
     if (recent.length >= this.maxPerMinute || [...this.tickets.values()].filter((x) => x.userId === userId).length >= this.maxOutstanding) return { ok: false, code: "rate_limited" };
     recent.push(this.now()); this.recent.set(userId, recent);
     const ticket = randomBytes(16).toString("base64url");
-    this.tickets.set(ticket, { userId, orgId, destinationId, expiresAt: this.now() + this.ttlMs });
+    this.tickets.set(ticket, { userId, orgId, destinationId, clientId, epoch, expiresAt: this.now() + this.ttlMs });
     return { ok: true, ticket };
   }
   /** Single use: the ticket is gone after the first look, valid or not. */

@@ -25,6 +25,7 @@ export async function admit(principal, { store, isMember }) {
  * a refused write never tells a caller whether an object exists.
  */
 export function allowedDestination(actor, action, doc) {
+  if (!complete(actor)) return { ok: false, code: "forbidden" };
   const write = action === "create" || action === "update" || action === "delete";
   if (!["list", "read"].includes(action) && !write) return { ok: false, code: "forbidden" };
   if (!actor.scopes.includes(SCOPE_READ)) return { ok: false, code: "insufficient_scope" };
@@ -33,12 +34,17 @@ export function allowedDestination(actor, action, doc) {
   return { ok: true };
 }
 
+const named = (x) => typeof x === "string" && x !== "";
+/** A principal without a user, an organization and scopes is no principal: two missing values must never "match". */
+const complete = (actor) => named(actor?.userId) && named(actor?.orgId) && Array.isArray(actor.scopes);
+
 /**
  * The browser side of the Claude link (stream, state, acknowledgements). Only a verified browser session may use it, never an
  * OAuth access token, and only a user who could be sent navigation commands at all (editor role): the same rule the MCP
  * tools apply, checked again here so that neither side relies on the other.
  */
 export function allowedSession(actor) {
+  if (!complete(actor)) return { ok: false, code: "forbidden" };
   if (actor.viaSession !== true) return { ok: false, code: "forbidden" };
   if (!actor.scopes.includes(SCOPE_READ)) return { ok: false, code: "insufficient_scope" };
   if (actor.role !== "editor") return { ok: false, code: "forbidden" };
@@ -51,6 +57,7 @@ export function allowedSession(actor) {
  * the editor role, like navigation. Another person's conversation is indistinguishable from a missing one.
  */
 export function allowedChat(actor, action, doc) {
+  if (!complete(actor)) return { ok: false, code: "forbidden" };
   if (!["list", "create", "read", "delete", "send", "cancel", "bind"].includes(action)) return { ok: false, code: "forbidden" };
   if (actor.viaSession !== true) return { ok: false, code: "forbidden" };
   if (!actor.scopes.includes(SCOPE_READ)) return { ok: false, code: "insufficient_scope" };
@@ -61,6 +68,7 @@ export function allowedChat(actor, action, doc) {
 
 // `dashboard` is any owned document (dashboard or workspace): the same organization AND owner rule applies.
 export function allowed(actor, tool, dashboard) {
+  if (!complete(actor)) return { ok: false, code: "forbidden" };
   if (!Object.hasOwn(NEEDS, tool)) return { ok: false, code: "forbidden" };
   if (!actor.scopes.includes(NEEDS[tool])) return { ok: false, code: "insufficient_scope" };
   if (NEEDS[tool] === SCOPE_WRITE && actor.role !== "editor") return { ok: false, code: "forbidden" };

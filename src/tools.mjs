@@ -43,6 +43,15 @@ function queryProblem(fields, { filter = [], groupBy = [], aggregates = [] }) {
 const EXAMPLE = JSON.stringify(sampleDashboard("ignored", "My dashboard", "Some **Markdown** text."));
 const definition = z.record(z.string(), z.unknown()).describe(`A Nexus dashboard document (NDS v2). Call schema_get and source_describe first. The server sets id and revision. Widgets get values from "data" queries over sources: never type data values into the document. Example: ${EXAMPLE}`);
 
+// Every argument that names a resource, and how its trusted record is loaded. `sourceId` names an entry of the shared
+// synthetic catalog: it has no owner, and its data is always generated for the principal's own organization.
+const RESOURCES = { dashboardId: (s, id) => s.get(id), workspaceId: (s, id) => s.workspace(id), destinationId: (s, id) => s.destination(id), sourceId: null };
+
+/** A tool cannot be registered with an id-like argument that has no declared ownership rule. */
+export function checkResources(tool, argumentNames) {
+  for (const a of argumentNames) if (/ids?$/i.test(a) && !Object.hasOwn(RESOURCES, a)) throw new Error(`${tool}: undeclared resource argument "${a}"`);
+}
+
 /**
  * `options.collect` (a Map) receives every tool's { description, schema, handler }: the in-process chat bridge runs the very same
  * gated handlers. `options.tabId` (null or a tab id) puts the navigation tools in conversation mode: they act on that one bound tab only.
@@ -54,10 +63,10 @@ export function buildServer(actor, store, hub, options = {}) {
   const conversation = Object.hasOwn(options, "tabId");
   const server = new McpServer({ name: "nexus-poc", version: "0.0.0" });
   const tool = (name, description, shape, run) => {
+    checkResources(name, Object.keys(shape));
     const handler = async (args) => {
-    const { dashboardId, workspaceId, destinationId } = /** @type {any} */ (args);
-    const target = dashboardId !== undefined ? store.get(dashboardId) : workspaceId !== undefined ? store.workspace(workspaceId) : destinationId !== undefined ? store.destination(destinationId) : undefined;
-    const gate = allowed(actor, name, target);
+    const targets = Object.entries(RESOURCES).flatMap(([arg, load]) => load && args[arg] !== undefined ? [load(store, args[arg])] : []);
+    const gate = (targets.length ? targets : [undefined]).map((t) => allowed(actor, name, t)).reduce((worst, g) => worst.ok ? g : worst);
     return gate.ok ? run(/** @type {any} */ (args)) : no(gate.code);
     };
     collect?.set(name, { description, schema: z.strictObject(shape), handler });
@@ -84,7 +93,7 @@ export function buildServer(actor, store, hub, options = {}) {
   tool("get_dashboard", "Read one of your dashboards.", { dashboardId: z.string().max(64) }, (a) => out(store.get(a.dashboardId).definition));
   tool("create_dashboard", "Create a dashboard you own.", { definition }, (a) => saved(store.create(actor, a.definition)));
   tool("update_dashboard", "Replace one of your dashboards. Pass the revision you read.", { dashboardId: z.string().max(64), revision: z.number().int(), definition }, (a) =>
-    saved(store.update(a.dashboardId, a.revision, a.definition)));
+    saved(store.update(actor, a.dashboardId, a.revision, a.definition)));
 
   // Navigation. Claude can only name a destination by its id; there is no way to give an address. The tools return only
   // what belongs to this user and organization, and a command is reported done only after the browser tab confirms it.

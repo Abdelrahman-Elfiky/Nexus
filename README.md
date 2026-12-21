@@ -12,6 +12,10 @@ OAuth client and tests. It is throwaway code, not the Nexus product.
 | `vendor/` | nine files copied from Nexus (committed) and the Clerk browser package (restored by script) |
 | `src/oauth-client.mjs` | lifecycle tests against real Clerk |
 | `test/` | offline tests (own signing key), Claude Code handshake, `dryrun/` stand-in rehearsal |
+| `SECURITY-ISOLATION.md` | two-tenant isolation tests: what is verified, what is not |
+
+Write access must be recorded: a person with no role record is a viewer. Run `node src/admin.mjs list` for the ids, then
+`node src/admin.mjs editor <userId> <orgId>`.
 
 ## Setup from a clean checkout
 Steps 1 to 4 and the tests were run from a fresh clone on Windows with Node 22.14. Real Clerk sign-in was not.

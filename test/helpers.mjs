@@ -45,12 +45,18 @@ export function allowMcp(consent, user = "user_alice", org = "org_a", clientId =
   give(consent, { userId: user, orgId: org, clientId }, "mcp", tier);
 }
 
+/** Write access must be recorded. Records the editor role for these `user|org` pairs where no role is recorded yet. */
+export function editors(store, pairs = ["user_alice|org_a", "user_alice|org_b", "user_bob|org_a", "user_bob|org_b", "user_carol|org_a", "u|o"]) {
+  store.change((d) => { for (const p of pairs) d.roles[p] ??= "editor"; });
+}
+
 export async function start(port, { hub = undefined, devLoopback = false, env = undefined, store: shared = undefined, chat = {} } = {}) {
   const resource = `http://localhost:${port}/mcp`;
   const members = new Set(["user_alice|org_a", "user_bob|org_b"]);
   mkdirSync(`${ROOT}.state`, { recursive: true }); // runtime folder, not in Git: tests create it
   const dir = mkdtempSync(`${ROOT}.state/test-`);
   const store = shared ?? new Store(`${dir}/store.json`);
+  editors(store);
   const logs = [];
   const verify = createVerifier({ secretKey: "sk_test_offline_dummy", publishableKey: PK, issuer: ISSUER, resource, jwtKey: KEY.publicKey });
   // The real consent service with a held instance lock and a FAKE provider identity. Sharing is still off until a test turns it on.
