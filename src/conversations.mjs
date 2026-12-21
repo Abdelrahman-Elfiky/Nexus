@@ -3,8 +3,9 @@
 // organization; the HTTP layer (allowedChat) enforces that, and this class never returns another owner's data to a caller that
 // asks through list()/get-by-actor.
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { replaceFile, withLock, writing } from "./file-lock.mjs";
 
 export const CHAT_LIMITS = { conversations: 50, messages: 200, text: 8000, assistantText: 32000, title: 60 };
 export const CONV_ID = /^c_[a-f0-9]{16}$/;
@@ -25,9 +26,13 @@ export class ConversationStore {
   /** Live updates for one conversation (same process). Returns the function that stops listening. */
   subscribe(id, fn) { const set = this.listeners.get(id) ?? new Set(); set.add(fn); this.listeners.set(id, set); return () => { set.delete(fn); if (!set.size) this.listeners.delete(id); }; }
   emit(id, event) { for (const fn of [...(this.listeners.get(id) ?? [])]) { try { fn(event); } catch { /* one broken listener never stops the others */ } } }
-  #read() { return existsSync(this.path) ? JSON.parse(readFileSync(this.path, "utf8")) : { conversations: {} }; }
-  #write(d) { writeFileSync(`${this.path}.tmp`, JSON.stringify(d, null, 2)); renameSync(`${this.path}.tmp`, this.path); }
-  #change(fn) { const d = this.#read(); const out = fn(d); this.#write(d); return out; }
+  #read() {
+    if (!existsSync(this.path)) return { conversations: {} };
+    const d = JSON.parse(readFileSync(this.path, "utf8"));
+    if (!d || typeof d.conversations !== "object" || d.conversations === null || Array.isArray(d.conversations)) throw Object.assign(new Error("the conversation file is damaged"), { code: "store_damaged" });
+    return d;
+  }
+  #change(fn) { return withLock(this.path, () => writing(this.path, () => { const d = this.#read(); const out = fn(d); replaceFile(this.path, JSON.stringify(d, null, 2), { flush: false }); return out; })); }
 
   /** The caller's own conversations, newest first, without their messages. */
   list(actor) {
@@ -38,7 +43,8 @@ export class ConversationStore {
   /** Raw lookup, for the authorization check; never hand the result to a caller without checking the owner first. */
   get(id) { const c = this.#read().conversations; return Object.hasOwn(c, id) ? { id, ...c[id] } : null; }
 
-  create(actor, title = "") {
+  create(actor, title = "") { return withLock(this.path, () => this.#create(actor, title)); }
+  #create(actor, title) {
     const mine = this.list(actor);
     if (mine.length >= CHAT_LIMITS.conversations) return { ok: false, reason: "limit", message: `You can have at most ${CHAT_LIMITS.conversations} conversations. Delete one first.` };
     const id = `c_${randomUUID().replaceAll("-", "").slice(0, 16)}`;

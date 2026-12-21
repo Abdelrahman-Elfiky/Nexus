@@ -190,7 +190,19 @@ async function isolation(alice, bob) {
   return true;
 }
 
-// The tests change both synthetic dashboards, so the whole store is put back byte for byte, pass or fail.
+// Puts back the dashboards the tests touched, and removes any they managed to create, under the store lock. Nothing else is
+// written: a disconnect or role change made while the tests ran stays.
+const TEST_TITLES = /^(must not be saved|taken over)$/;
+function restoreDashboards(path, before) {
+  const was = JSON.parse(before).dashboards;
+  new Store(path).change((d) => {
+    for (const [id, doc] of Object.entries(was)) if (Object.hasOwn(d.dashboards, id)) d.dashboards[id] = doc;
+    for (const [id, doc] of Object.entries(d.dashboards)) if (!Object.hasOwn(was, id) && TEST_TITLES.test(doc.definition.title)) delete d.dashboards[id];
+  });
+}
+const dashboardsAre = (path, before) => JSON.stringify(new Store(path).read().dashboards) === JSON.stringify(JSON.parse(before).dashboards);
+
+// The tests change both synthetic dashboards, which are put back pass or fail.
 async function isolationThenRestore(alice, bob) {
   const path = `${ROOT}data/store.json`, before = readFileSync(path);
   const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -198,8 +210,8 @@ async function isolationThenRestore(alice, bob) {
   writeFileSync(`${ROOT}results/store-before-isolation.json`, before);
   try { return await isolation(alice, bob); } finally {
     writeFileSync(`${ROOT}results/store-after-isolation.json`, readFileSync(path));
-    writeFileSync(path, before);
-    check("restore-file", sha(readFileSync(path)) === sha(before), `store sha256 ${sha(readFileSync(path))}`);
+    restoreDashboards(path, before);
+    check("restore-file", dashboardsAre(path, before), `dashboards as before; store sha256 ${sha(readFileSync(path))}`);
     const original = new Store(path).list();
     for (const [who, t] of [["alice", alice], ["bob", bob]]) {
       const me = (await tool(t.access_token, "whoami")).value;
@@ -333,7 +345,7 @@ async function permissions() {
     }
   } finally {
     check("store-unchanged", unchanged(), `store sha256 ${createHash("sha256").update(readFileSync(path)).digest("hex")}`);
-    if (!unchanged()) writeFileSync(path, before);
+    if (!unchanged()) restoreDashboards(path, before);
   }
 }
 

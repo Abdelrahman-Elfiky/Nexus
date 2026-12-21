@@ -57,6 +57,7 @@ export function checkResources(tool, argumentNames) {
  * gated handlers. `options.tabId` (null or a tab id) puts the navigation tools in conversation mode: they act on that one bound tab only.
  * `options.external` (the MCP endpoint) is the consent guard of an outside recipient: only the tools it offers exist at all, each
  * call needs a current grant before AND after it runs, and results are cut to an allowlist.
+ * `options.commit` (commit.mjs) re-authorizes inside the store lock. Without it no document can be written.
  */
 export function buildServer(actor, store, hub, options = {}) {
   const { collect, external } = options;
@@ -83,7 +84,11 @@ export function buildServer(actor, store, hub, options = {}) {
       return external.secret(JSON.stringify(result.value)) ? no("blocked_content") : out(result.value);
     });
   };
-  const mine = (id) => allowed(actor, "get_dashboard", store.get(id)).ok;
+  // A write is decided again under the lock, for the person as they are then.
+  const write = async (name, load, apply) => saved(options.commit
+    ? await options.commit((fresh) => allowed(fresh, name, load ? load() : undefined), apply)
+    : { ok: false, reason: "forbidden", message: "Not allowed." });
+  const mine = (who) => (id) => allowed(who, "get_dashboard", store.get(id)).ok;
   const title = z.string().min(1).max(120);
   const panels = z.array(z.record(z.string(), z.unknown())).max(50).describe('Panels: {panelId, dashboardId, grid: {wide: {x, y, w, h} on 12 columns, compact: {order}}}. Panels must not overlap.');
 
@@ -91,9 +96,9 @@ export function buildServer(actor, store, hub, options = {}) {
   tool("list_dashboards", "List your dashboards.", {}, () =>
     out(store.list().filter((d) => allowed(actor, "get_dashboard", d).ok).map((d) => ({ id: d.id, title: d.definition.title, revision: d.definition.revision }))));
   tool("get_dashboard", "Read one of your dashboards.", { dashboardId: z.string().max(64) }, (a) => out(store.get(a.dashboardId).definition));
-  tool("create_dashboard", "Create a dashboard you own.", { definition }, (a) => saved(store.create(actor, a.definition)));
+  tool("create_dashboard", "Create a dashboard you own.", { definition }, (a) => write("create_dashboard", null, (who) => store.create(who, a.definition)));
   tool("update_dashboard", "Replace one of your dashboards. Pass the revision you read.", { dashboardId: z.string().max(64), revision: z.number().int(), definition }, (a) =>
-    saved(store.update(actor, a.dashboardId, a.revision, a.definition)));
+    write("update_dashboard", () => store.get(a.dashboardId), (who) => store.update(who, a.dashboardId, a.revision, a.definition)));
 
   // Navigation. Claude can only name a destination by its id; there is no way to give an address. The tools return only
   // what belongs to this user and organization, and a command is reported done only after the browser tab confirms it.
@@ -159,8 +164,8 @@ export function buildServer(actor, store, hub, options = {}) {
   tool("workspace_list", "List your workspaces.", {}, () =>
     out(store.workspaces().filter((w) => allowed(actor, "workspace_get", w).ok).map((w) => ({ id: w.id, title: w.definition.title, revision: w.definition.revision, panels: w.definition.panels.length }))));
   tool("workspace_get", "Read one of your workspaces.", { workspaceId: z.string().max(64) }, (a) => out(store.workspace(a.workspaceId).definition));
-  tool("workspace_create", "Arrange several of your dashboards in one workspace.", { title, panels }, (a) => saved(store.createWorkspace(actor, a.title, a.panels, mine)));
+  tool("workspace_create", "Arrange several of your dashboards in one workspace.", { title, panels }, (a) => write("workspace_create", null, (who) => store.createWorkspace(who, a.title, a.panels, mine(who))));
   tool("workspace_update", "Replace one of your workspaces. Pass the revision you read.", { workspaceId: z.string().max(64), revision: z.number().int(), title, panels }, (a) =>
-    saved(store.updateWorkspace(actor, a.workspaceId, a.revision, a.title, a.panels, mine)));
+    write("workspace_update", () => store.workspace(a.workspaceId), (who) => store.updateWorkspace(who, a.workspaceId, a.revision, a.title, a.panels, mine(who))));
   return server;
 }

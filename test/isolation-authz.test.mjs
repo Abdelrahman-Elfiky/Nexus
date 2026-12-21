@@ -172,8 +172,9 @@ test("storage: no role record, or an unreadable one, grants no write access", ()
     assert.equal(s.store.role("synthetic-odd", "synthetic-org-a"), "viewer", JSON.stringify(value));
   }
 });
-test("OPEN FINDING M7: a disconnect written while another process is mid-write is lost", () => {
+test("M7: a write cannot start inside another write, where it would be overwritten", () => {
   const operator = new Store(s.store.path);
-  s.store.change(() => { operator.setRevoked("synthetic-race", "client_test", true); });
-  assert.equal(s.store.isRevoked("synthetic-race", "client_test"), false);
+  s.store.change(() => { assert.throws(() => operator.setRevoked("synthetic-race", "client_test", true), { code: "lock_busy" }); });
+  operator.setRevoked("synthetic-race", "client_test", true);
+  assert.equal(s.store.isRevoked("synthetic-race", "client_test"), true);
 });

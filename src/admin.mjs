@@ -28,9 +28,17 @@ if (cmd === "label") {
 } else {
   const { ROOT } = await import("./config.mjs");
   const { Store } = await import("./store.mjs");
-  const store = new Store(`${ROOT}data/store.json`);
-  if (cmd === "list") console.log(JSON.stringify({ ...store.read(), dashboards: store.list().map((d) => ({ id: d.id, owner: d.ownerId, org: d.orgId, title: d.definition.title, revision: d.definition.revision })) }, null, 2));
-  else if ((cmd === "viewer" || cmd === "editor") && a && b) store.setRole(a, b, cmd);
-  else if ((cmd === "disconnect" || cmd === "reconnect") && a && b) store.setRevoked(a, b, cmd === "disconnect");
-  else { console.error("usage: see the top of src/admin.mjs"); process.exit(2); }
+  // The operator waits longer for the lock than a request does.
+  const store = new Store(`${ROOT}data/store.json`, { lockTimeoutMs: 30000 });
+  const change = (cmd === "viewer" || cmd === "editor") && a && b ? () => store.setRole(a, b, cmd)
+    : (cmd === "disconnect" || cmd === "reconnect") && a && b ? () => store.setRevoked(a, b, cmd === "disconnect") : null;
+  if (cmd !== "list" && !change) { console.error("usage: see the top of src/admin.mjs"); process.exit(2); }
+  try {
+    if (change) { change(); console.log("done"); }
+    else console.log(JSON.stringify({ ...store.read(), dashboards: store.list().map((d) => ({ id: d.id, owner: d.ownerId, org: d.orgId, title: d.definition.title, revision: d.definition.revision })) }, null, 2));
+  } catch (e) {
+    // Only a code or a name: a parse error's message can quote the file.
+    console.error(`${change ? "NOT APPLIED" : "could not read the store"}: ${e?.code ?? e?.name}`);
+    process.exitCode = 1;
+  }
 }

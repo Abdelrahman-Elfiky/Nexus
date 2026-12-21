@@ -4,6 +4,7 @@ import { createSign, generateKeyPairSync, randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { createApp, listen } from "../src/app.mjs";
 import { createSessionVerifier, createVerifier } from "../src/auth.mjs";
+import { createCommit } from "../src/commit.mjs";
 import { ROOT, SCOPES } from "../src/config.mjs";
 import { createConsent } from "../src/consent.mjs";
 import { NEEDS } from "../src/authz.mjs";
@@ -99,7 +100,8 @@ export const directTool = (s, hub) => async (_resource, token, name, args = {}) 
   if (!s.members.has(`${actor.userId}|${actor.orgId}`) || s.store.isRevoked(actor.userId, actor.clientId) || (NEEDS[name] && !actor.scopes.includes(NEEDS[name]))) return { status: 403, value: undefined, error: "forbidden" };
   s.store.seed(actor.userId, actor.orgId);
   const registry = new Map();
-  buildServer(actor, s.store, hub, { collect: registry });
+  const commit = createCommit({ store: s.store, isMember: async (u, o) => s.members.has(`${u}|${o}`), principal: actor, epoch: s.store.connectionEpoch(actor.userId, actor.clientId) });
+  buildServer(actor, s.store, hub, { collect: registry, commit });
   const spec = registry.get(name), parsed = spec?.schema.safeParse(args);
   if (!parsed?.success) return { status: 200, value: undefined, error: spec ? `Input validation error: ${parsed.error.message}` : "unknown tool" };
   const r = await spec.handler(parsed.data), text = r.content[0].text;

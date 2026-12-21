@@ -21,6 +21,7 @@ import { buildServer } from "./tools.mjs";
 import { clientLabel, toolLabel } from "./log-safe.mjs";
 import { createConsent } from "./consent.mjs";
 import { hasSecret } from "./content.mjs";
+import { createCommit } from "./commit.mjs";
 
 const MAX_BODY = 128 * 1024;
 
@@ -68,10 +69,16 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     // Browser sessions reach the read-only API and nothing else; /mcp takes OAuth access tokens only.
     const v = await (path.startsWith("/api/") && isSessionToken(req.headers.authorization) ? verifySession : verify)(req.headers.authorization);
     if (!v.ok) { log("refused", { path, reason: v.reason }); return challenge(res, 401, "invalid_token"); }
+    const epoch = store.connectionEpoch(v.principal.userId, v.principal.clientId);
     const a = await admit(v.principal, { store, isMember });
     if (!a.ok) { log("denied", { path, user: v.principal.userId, reason: a.reason }); return json(res, 403, { error: "forbidden" }); }
     let actor = a.actor;
-    if (actor.scopes.includes(SCOPE_READ)) store.seed(actor.userId, actor.orgId);
+    // Every write this request makes is decided again under the store lock, against the mark read before admission.
+    const commit = createCommit({ store, isMember, principal: v.principal, epoch, expiresAt: v.expiresAt, log });
+    if (actor.scopes.includes(SCOPE_READ) && !store.isSeeded(actor.userId, actor.orgId)) {
+      const seeded = await commit(() => ({ ok: true }), (fresh) => { store.seed(fresh.userId, fresh.orgId); return { ok: true }; });
+      if (!seeded.ok) return seeded.reason === "store_unavailable" ? json(res, 503, { error: seeded.reason }) : json(res, 403, { error: "forbidden" });
+    }
 
     if (path.startsWith("/api/")) {
       // The web app's own API: a signed-in browser session only. A program holding an OAuth token is a possible outside recipient
@@ -79,8 +86,8 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
       if (actor.viaSession !== true) return json(res, 403, { error: "forbidden" });
       const kind = path.split("/")[2];
       if (kind === "destinations" && path.split("/")[4] === "view") return viewTicket(req, res, actor, path.split("/"));
-      if (kind === "destinations" || kind === "groups") return registry(req, res, actor, url, kind);
-      if (kind === "conversations") return chatRoutes(req, res, actor, url, v.expiresAt);
+      if (kind === "destinations" || kind === "groups") return registry(req, res, actor, url, kind, commit);
+      if (kind === "conversations") return chatRoutes(req, res, actor, url, v.expiresAt, commit);
       if (kind === "consent") return consentRoutes(req, res, actor, url);
       if (kind === "session") return linkRoutes(req, res, actor, url, v.expiresAt);
       if (req.method !== "GET") return json(res, 405, { error: "read only" });
@@ -105,7 +112,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
       }
     }
     observeAttempts(actor, body, attempted);
-    const mcp = createMcpHandler(() => buildServer(actor, store, hub, { external }));
+    const mcp = createMcpHandler(() => buildServer(actor, store, hub, { external, commit }));
     await toNodeHandler(mcp)(/** @type {any} */ (req), res, body);
   }
 
@@ -185,7 +192,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
 
   // Destinations and groups. Reading is for any token with the read scope; writing is for a signed-in browser session only
   // (see allowedDestination). No route here ever opens, fetches or follows an address.
-  async function registry(req, res, actor, url, kind) {
+  async function registry(req, res, actor, url, kind, commit) {
     const [, , , id, ...rest] = url.pathname.split("/");
     const action = { GET: id === undefined ? "list" : "read", POST: "create", PUT: "update", DELETE: "delete" }[req.method];
     const collection = action === "list" || action === "create";
@@ -200,8 +207,9 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     }
     if (action === "read") return json(res, 200, one(id).definition);
 
+    const may = (fresh) => allowedDestination(fresh, action, id === undefined ? undefined : one(id));
     let result;
-    if (action === "delete") result = kind === "destinations" ? store.deleteDestination(actor, id) : store.deleteGroup(actor, id);
+    if (action === "delete") result = await commit(may, (fresh) => kind === "destinations" ? store.deleteDestination(fresh, id) : store.deleteGroup(fresh, id));
     else {
       // JSON only: a form post from another site cannot be made to look like this.
       if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) return json(res, 415, { error: "unsupported_media_type" });
@@ -212,15 +220,15 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
       if (!allowedDestination(actor, action, id === undefined ? undefined : one(id)).ok) return json(res, 403, { error: "forbidden" });
       if (body === null || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "invalid", path: "$", message: "Send a JSON object." });
       const save = kind === "destinations" ? "Destination" : "Group";
-      if (action === "create") result = store[`create${save}`](actor, body, checkOptions);
+      if (action === "create") result = await commit(may, (who) => store[`create${save}`](who, body, checkOptions));
       else {
         const { revision, ...fields } = body;
         if (!Number.isInteger(revision)) return json(res, 400, { error: "invalid", path: "$.revision", message: "Send the revision you read." });
-        result = store[`update${save}`](actor, id, revision, fields, checkOptions);
+        result = await commit(may, (who) => store[`update${save}`](who, id, revision, fields, checkOptions));
       }
     }
     if (!result.ok) {
-      const status = { not_found: 404, conflict: 409, duplicate_name: 409, alias_collision: 409, limit: 409 }[result.reason] ?? 400;
+      const status = { forbidden: 403, insufficient_scope: 403, store_unavailable: 503, not_found: 404, conflict: 409, duplicate_name: 409, alias_collision: 409, limit: 409 }[result.reason] ?? 400;
       return json(res, status, { error: result.reason, path: result.path, message: result.message });
     }
     log("registry", { user: actor.userId, org: actor.orgId, action: `${action}_${kind === "destinations" ? "destination" : "group"}` });
@@ -231,7 +239,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
   // the destination must be the caller's own; the address is judged from the store, not from anything the browser sends.
   // The in-Nexus conversation. No route here calls Claude directly: a message is stored, and a turn runs only if a real provider was
   // configured. With none, the message is saved as "not_processed" with an explicit notice, and nothing is sent anywhere.
-  async function chatRoutes(req, res, actor, url, expiresAt) {
+  async function chatRoutes(req, res, actor, url, expiresAt, commit) {
     const [, , , id, sub, ...rest] = url.pathname.split("/");
     if (rest.length || (id !== undefined && !CONV_ID.test(id)) || (sub !== undefined && !["messages", "cancel", "binding", "events", "approvals"].includes(sub))) return json(res, 404, { error: "not_found" });
     const action = id === undefined ? { GET: "list", POST: "create" }[req.method]
@@ -248,7 +256,14 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     if (action === "list") return json(res, 200, { provider: status, conversations: chats.list(actor) });
     if (sub === "events") return chatStream(req, res, actor, id, view, expiresAt);
     if (action === "read") return json(res, 200, view(doc));
-    if (action === "delete") { turns.cancel(id); chats.remove(id); log("chat", { user: actor.userId, org: actor.orgId, action: "delete" }); return json(res, 200, { ok: true }); }
+    // Every change to a conversation is made under the store lock, after deciding again who is asking and whose it is.
+    const change = async (apply) => {
+      const r = await commit((fresh) => allowedChat(fresh, action, id === undefined ? undefined : chats.get(id)), apply);
+      if (r.reply) return r.reply();
+      return json(res, { not_found: 404, store_unavailable: 503 }[r.reason] ?? 403, { error: r.reason });
+    };
+    const reply = (status, body) => ({ reply: () => json(res, status, typeof body === "function" ? body() : body) });
+    if (action === "delete") return change(() => { turns.cancel(id); chats.remove(id); log("chat", { user: actor.userId, org: actor.orgId, action: "delete" }); return reply(200, { ok: true }); });
     if (action === "cancel") return json(res, 200, { cancelled: turns.cancel(id) });
     // JSON only (a form post from another site cannot look like this). A create may have no body at all.
     const hasBody = action !== "create" || Number(req.headers["content-length"] ?? 0) > 0 || req.headers["transfer-encoding"] !== undefined;
@@ -263,16 +278,19 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     }
     if (body === null || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "invalid", message: "Send a JSON object." });
     if (action === "create") {
-      const r = chats.create(actor, typeof body.title === "string" ? body.title : "");
-      if (!r.ok) return json(res, 409, { error: r.reason, message: r.message });
-      log("chat", { user: actor.userId, org: actor.orgId, action: "create" });
-      return json(res, 201, view(r.value));
+      return change((fresh) => {
+        const r = chats.create(fresh, typeof body.title === "string" ? body.title : "");
+        if (!r.ok) return reply(409, { error: r.reason, message: r.message });
+        log("chat", { user: actor.userId, org: actor.orgId, action: "create" });
+        return reply(201, view(r.value));
+      });
     }
     if (action === "bind") {
-      if (body.tabId === null) { chats.setBinding(id, null); return json(res, 200, view(chats.get(id))); }
-      if (typeof body.tabId !== "string" || !TAB_ID.test(body.tabId) || !hub.hasTab(actor.userId, actor.orgId, body.tabId)) return json(res, 409, { error: "tab_not_connected", message: "That tab does not have the Claude link on for you. Turn the link on in that tab first." });
-      chats.setBinding(id, body.tabId);
-      return json(res, 200, view(chats.get(id)));
+      return change(() => {
+        if (body.tabId !== null && (typeof body.tabId !== "string" || !TAB_ID.test(body.tabId) || !hub.hasTab(actor.userId, actor.orgId, body.tabId))) return reply(409, { error: "tab_not_connected", message: "That tab does not have the Claude link on for you. Turn the link on in that tab first." });
+        chats.setBinding(id, body.tabId);
+        return reply(200, view(chats.get(id)));
+      });
     }
     if (sub === "approvals") {
       // Only the signed-in person, from this origin, can answer a request to open something. There is no other path.
@@ -281,29 +299,35 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
       return turns.answer(id, body.approvalId, body.decision === "approve") ? json(res, 200, { ok: true }) : json(res, 409, { error: "not_pending" });
     }
     // send
+    return change((who) => send(res, who, id, body, status, view));
+  }
+
+  // Runs inside the commit: everything here is synchronous. Answers { reply } like the other conversation changes.
+  function send(res, actor, id, body, status, view) {
+    const reply = (code, out) => ({ reply: () => json(res, code, out) });
     const text = cleanText(body.text);
-    if (!text.ok) return json(res, 400, { error: text.reason, message: text.message });
+    if (!text.ok) return reply(400, { error: text.reason, message: text.message });
     const now = Date.now(), recent = (sendTimes.get(actor.userId) ?? []).filter((t) => now - t < 60000);
-    if (recent.length >= 20) return json(res, 429, { error: "rate_limited", message: "Too many messages in the last minute. Try again shortly." });
+    if (recent.length >= 20) return reply(429, { error: "rate_limited", message: "Too many messages in the last minute. Try again shortly." });
     sendTimes.set(actor.userId, [...recent, now]);
-    if (turns.isActive(id)) return json(res, 409, { error: "busy", message: "A reply is still being produced for the previous message." });
+    if (turns.isActive(id)) return reply(409, { error: "busy", message: "A reply is still being produced for the previous message." });
     // Without a current grant, or with something that looks like a secret, the message is kept here and never becomes sendable.
     const guard = status.configured ? consent.chatTurn(actor) : null;
     const held = !status.configured ? null : !guard ? { code: "consent_required", message: "Sharing with the AI provider is off, so this message was kept in Nexus and was not sent." }
       : hasSecret(text.text) ? { code: "secret_detected", message: "This message looks like it contains a password or key, so it was not sent." } : null;
     const saved = chats.append(id, { role: "user", text: text.text, status: status.configured && !held ? "saved" : "not_processed" });
-    if (!saved.ok) return json(res, saved.reason === "limit" ? 409 : 404, { error: saved.reason, message: saved.message });
+    if (!saved.ok) return reply(saved.reason === "limit" ? 409 : 404, { error: saved.reason, message: saved.message });
     log("chat", { user: actor.userId, org: actor.orgId, action: "message" });
     const unsent = !status.configured ? status : held;
     if (unsent) {
       chats.append(id, { role: "system", text: unsent.message, status: "notice", code: unsent.code });
-      return json(res, 201, { processed: false, code: unsent.code, message: unsent.message, conversation: view(chats.get(id)) });
+      return reply(201, { processed: false, code: unsent.code, message: unsent.message, conversation: view(chats.get(id)) });
     }
     guard.remember(saved.value.id);
     presence.touch(id);
     const started = turns.start({ actor, conversation: chats.get(id), guard });
-    if (!started.ok) return json(res, 409, { error: started.code, message: started.message });
-    return json(res, 202, { processed: "pending", conversation: view(chats.get(id)) });
+    if (!started.ok) return reply(409, { error: started.code, message: started.message });
+    return reply(202, { processed: "pending", conversation: view(chats.get(id)) });
   }
 
   // Live updates for ONE conversation of the caller, as newline-delimited JSON. A snapshot first, then upserts by message id (so a

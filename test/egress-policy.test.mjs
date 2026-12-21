@@ -136,5 +136,5 @@ test("the policy is pure, only the listed modules use it, and the four write han
   const tools = readFileSync(new URL("tools.mjs", dir), "utf8");
   const authz = readFileSync(new URL("authz.mjs", dir), "utf8");
   for (const w of WRITE) { assert.match(tools, new RegExp(`tool\\("${w}"`)); assert.match(authz, new RegExp(`${w}: SCOPE_WRITE`)); }
-  assert.match(readFileSync(new URL("app.mjs", dir), "utf8"), /createMcpHandler\(\(\) => buildServer\(actor, store, hub, \{ external \}\)\)/);
+  assert.match(readFileSync(new URL("app.mjs", dir), "utf8"), /createMcpHandler\(\(\) => buildServer\(actor, store, hub, \{ external, commit \}\)\)/);
 });

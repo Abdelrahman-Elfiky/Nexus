@@ -1,13 +1,21 @@
 // Fake data only. A JSON file written atomically; re-read on each call so admin.mjs takes effect at once.
+// Every change holds the cross-process lock (file-lock.mjs) from its read to its write.
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { bindingProblem } from "./data.mjs";
+import { LOCK_TIMEOUT_MS, replaceFile, withLock, withLockAsync, writing } from "./file-lock.mjs";
 import { checkDashboard, checkWorkspace, sampleDashboard } from "./dashboards.mjs";
 
 import { LIMITS, checkDestinationInput, checkGroupInput, findCollision, nameKey } from "./destinations.mjs";
 
 const empty = () => ({ dashboards: {}, roles: {}, revoked: {}, seeded: {} });
+const table = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+/** A file that is not a store is never treated as an empty one, and so never written over. */
+const checkShape = (d) => {
+  if (!table(d) || !Object.keys(empty()).every((k) => table(d[k]))) throw Object.assign(new Error("the store file is damaged"), { code: "store_damaged" });
+  return d;
+};
 
 const newId = () => randomUUID().replaceAll("-", "").slice(0, 16);
 const isOwner = (actor, doc) => doc.orgId === actor.orgId && doc.ownerId === actor.userId;
@@ -26,10 +34,15 @@ const groupProblem = (actor, groups, ids) => {
 };
 
 export class Store {
-  constructor(path) { this.path = path; mkdirSync(dirname(path), { recursive: true }); }
-  read() { return existsSync(this.path) ? JSON.parse(readFileSync(this.path, "utf8")) : empty(); }
-  write(data) { writeFileSync(`${this.path}.tmp`, JSON.stringify(data, null, 2)); renameSync(`${this.path}.tmp`, this.path); }
-  change(fn) { const d = this.read(); const out = fn(d); this.write(d); return out; }
+  constructor(path, { lockTimeoutMs = LOCK_TIMEOUT_MS } = {}) { this.path = path; this.lockTimeoutMs = lockTimeoutMs; mkdirSync(dirname(path), { recursive: true }); }
+  read() { return existsSync(this.path) ? checkShape(JSON.parse(readFileSync(this.path, "utf8"))) : empty(); }
+  /** Runs `fn` with the lock held: what it reads cannot change before what it writes. */
+  locked(fn) { return withLock(this.path, fn, { timeoutMs: this.lockTimeoutMs }); }
+  change(fn) { return this.locked(() => writing(this.path, () => { const d = this.read(); const out = fn(d); replaceFile(this.path, JSON.stringify(checkShape(d), null, 2)); return out; })); }
+  /** `check` (may await) says who is writing, or null to refuse; `commit` then makes the change. Both under one lock. See commit.mjs. */
+  authorized(check, commit) {
+    return withLockAsync(this.path, async (run) => { const who = await check(); return who ? run(() => commit(who)) : forbidden(); }, { timeoutMs: this.lockTimeoutMs });
+  }
 
   // Write access is only ever what was recorded: no record (or an unreadable one) means viewer.
   role(userId, orgId) { return this.read().roles[`${userId}|${orgId}`] === "editor" ? "editor" : "viewer"; }
@@ -40,9 +53,11 @@ export class Store {
   connectionEpoch(userId, clientId) { return this.read().connectionEpochs?.[`${userId}|${clientId}`] ?? ""; }
 
   /** Each user gets one fake dashboard per organization the first time they appear. */
+  isSeeded(userId, orgId) { return Boolean(this.read().seeded[`${userId}|${orgId}`]); }
   seed(userId, orgId) {
-    if (this.read().seeded[`${userId}|${orgId}`]) return;
+    if (this.isSeeded(userId, orgId)) return;
     this.change((d) => {
+      if (d.seeded[`${userId}|${orgId}`]) return;
       const id = `d_${randomUUID().slice(0, 12)}`;
       d.dashboards[id] = { ownerId: userId, orgId, definition: sampleDashboard(id, "Sample sales (fake data)", "Fake numbers for testing: 42 orders, 7 refunds.") };
       d.seeded[`${userId}|${orgId}`] = true;
@@ -61,7 +76,8 @@ export class Store {
     this.change((d) => { d.dashboards[id] = { ownerId: actor.userId, orgId: actor.orgId, definition: checked.value }; });
     return { ok: true, value: checked.value };
   }
-  update(actor, id, revision, definition) {
+  update(actor, id, revision, definition) { return this.locked(() => this.#update(actor, id, revision, definition)); }
+  #update(actor, id, revision, definition) {
     if (!trusted(actor)) return forbidden();
     const current = this.get(id);
     if (!current || !isOwner(actor, current)) return notFound();
@@ -79,7 +95,8 @@ export class Store {
   workspace(id) { const w = this.read().workspaces ?? {}; return Object.hasOwn(w, id) ? { id, ...w[id] } : null; }
 
   /** `mine` answers whether a dashboard belongs to the actor; a workspace may only hold those. */
-  saveWorkspace(actor, id, revision, title, panels, mine) {
+  saveWorkspace(actor, id, revision, title, panels, mine) { return this.locked(() => this.#saveWorkspace(actor, id, revision, title, panels, mine)); }
+  #saveWorkspace(actor, id, revision, title, panels, mine) {
     if (!trusted(actor)) return forbidden();
     const existing = this.workspace(id);
     if (existing && !isOwner(actor, existing)) return notFound();
@@ -185,7 +202,8 @@ export class Store {
   }
 
   createWorkspace(actor, title, panels, mine) { return this.saveWorkspace(actor, `w_${randomUUID().slice(0, 12)}`, 1, title, panels, mine); }
-  updateWorkspace(actor, id, revision, title, panels, mine) {
+  updateWorkspace(actor, id, revision, title, panels, mine) { return this.locked(() => this.#updateWorkspace(actor, id, revision, title, panels, mine)); }
+  #updateWorkspace(actor, id, revision, title, panels, mine) {
     if (!trusted(actor)) return forbidden();
     const current = this.workspace(id);
     if (!current || !isOwner(actor, current)) return notFound();

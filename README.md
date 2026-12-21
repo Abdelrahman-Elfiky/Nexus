@@ -15,7 +15,7 @@ OAuth client and tests. It is throwaway code, not the Nexus product.
 | `SECURITY-ISOLATION.md` | two-tenant isolation tests: what is verified, what is not |
 
 Write access must be recorded: a person with no role record is a viewer. Run `node src/admin.mjs list` for the ids, then
-`node src/admin.mjs editor <userId> <orgId>`.
+`node src/admin.mjs editor <userId> <orgId>`. The command prints `done` or `NOT APPLIED`; see [STORE-CONCURRENCY.md](STORE-CONCURRENCY.md).
 
 ## Setup from a clean checkout
 Steps 1 to 4 and the tests were run from a fresh clone on Windows with Node 22.14. Real Clerk sign-in was not.
