@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+.state/
+.claude-profile/
+secrets/
+data/
+.npm-cache/
+node_modules/
+vendor/
+
+# Temporary folders, including the browser profile under spike/
+.tmp/
+
+# Test run output: logs and store snapshots
+results/
+*.log
+
+# Keys and protected secrets
+*.pem
+*.key
+*.pfx
+*.p12
+*.dpapi

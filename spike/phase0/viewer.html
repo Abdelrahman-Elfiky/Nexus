@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nexus Phase 0 test</title><link rel="stylesheet" href="/viewer.css"></head>
+<body>
+<header><strong>Nexus · Phase 0 test</strong><span id="state">connecting</span><button id="reload" type="button">Reload</button><span id="latency"></span></header>
+<form id="auth" hidden autocomplete="off">
+  <span>This site asks you to sign in. The details go to the site and are not stored.</span>
+  <input id="user" placeholder="User name" autocomplete="off" required>
+  <input id="pass" type="password" placeholder="Password" autocomplete="new-password" required>
+  <button type="submit">Sign in</button>
+</form>
+<div id="chooser" hidden><select id="choice" size="8"></select></div>
+<main id="stage"><canvas id="screen" tabindex="0" aria-label="Streamed website"></canvas></main>
+<script src="/viewer.js"></script>
+</body>
+</html>
