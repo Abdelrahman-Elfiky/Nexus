@@ -368,7 +368,7 @@ for (const mode of MODES) {
     x.onLookup = () => { x.onLookup = null; reached.resolve(); return hung.promise; };
     const answered = c.statuses.length;
     const pending = call(c, "destination_list", {}, { timeout: 1000 });
-    const outcome = assert.rejects(pending, /timed out/i); // the CLIENT gives up: the server has no limit of its own here
+    const outcome = assert.rejects(pending, /timed out/i); // the client gives up first, inside the server's own limit (see mcp-timeout.test.mjs)
     await reached.promise;
     await outcome;
     assert.ok(c.statuses.slice(answered).every((s) => s !== 200), "no result was sent");

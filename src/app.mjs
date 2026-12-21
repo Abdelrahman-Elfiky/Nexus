@@ -21,14 +21,17 @@ import { buildServer } from "./tools.mjs";
 import { clientLabel, toolLabel } from "./log-safe.mjs";
 import { createConsent } from "./consent.mjs";
 import { hasSecret } from "./content.mjs";
-import { createCommit } from "./commit.mjs";
+import { createCommit, MEMBERSHIP_TIMEOUT_MS } from "./commit.mjs";
+import { createBoundedLookup } from "./membership-wait.mjs";
 
 const MAX_BODY = 128 * 1024;
 
-export function createApp({ verify, verifySession = verify, publishableKey = "", isMember: lookupMembership, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, membershipTimeoutMs = undefined, membershipFreshMs = undefined, membershipWatchMs = undefined, releaseBatchMs = undefined, egressDryRun = null, instanceLock = null, providerIdentity = null, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
+export function createApp({ verify, verifySession = verify, publishableKey = "", isMember: lookupMembership, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, membershipTimeoutMs = undefined, membershipFreshMs = undefined, membershipWatchMs = undefined, releaseBatchMs = undefined, egressDryRun = null, instanceLock = null, providerIdentity = null, mcpMembershipTimeoutMs = MEMBERSHIP_TIMEOUT_MS, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
   hub.setLog(log);
   // Every authoritative membership answer, wherever it was asked, also ends the grants it shows to be void.
-  const isMember = async (userId, orgId) => { const answer = await lookupMembership(userId, orgId); consent.membership(userId, orgId, answer); return answer; };
+  const isMember = async (userId, orgId, options) => { const answer = await lookupMembership(userId, orgId, options); consent.membership(userId, orgId, answer); return answer; };
+  // /mcp never waits without limit for that answer (membership-wait.mjs). A late answer can still END a grant, never give one.
+  const mcpLookups = createBoundedLookup({ lookup: isMember, timeoutMs: mcpMembershipTimeoutMs, log });
   // Whatever was streaming when the last process ended can no longer be: say so, honestly.
   chats.markInterrupted();
   // The tools a conversation's provider may ask for: the real ones, re-authorized at every call, acting on the bound tab only.
@@ -73,11 +76,14 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     const v = await (path.startsWith("/api/") && isSessionToken(req.headers.authorization) ? verifySession : verify)(req.headers.authorization);
     if (!v.ok) { log("refused", { path, reason: v.reason }); return challenge(res, 401, "invalid_token"); }
     const epoch = store.connectionEpoch(v.principal.userId, v.principal.clientId);
-    const a = await admit(v.principal, { store, isMember });
+    const forMcp = path === "/mcp";
+    const lookup = forMcp ? mcpLookups.forRequest(res) : isMember;
+    const a = await admit(v.principal, { store, isMember: lookup });
     if (!a.ok) { log("denied", { path, user: v.principal.userId, reason: a.reason }); return json(res, 403, { error: "forbidden" }); }
     let actor = a.actor;
     // Every write this request makes is decided again under the store lock, against the mark read before admission.
-    const commit = createCommit({ store, isMember, principal: v.principal, epoch, expiresAt: v.expiresAt, log });
+    // On /mcp the bounded lookup gives up first; the commit's own limit is only a backstop behind it.
+    const commit = createCommit({ store, isMember: lookup, principal: v.principal, epoch, expiresAt: v.expiresAt, log, ...(forMcp ? { membershipTimeoutMs: mcpMembershipTimeoutMs + 500 } : {}) });
     if (actor.scopes.includes(SCOPE_READ) && !store.isSeeded(actor.userId, actor.orgId)) {
       const seeded = await commit(() => ({ ok: true }), (fresh) => { store.seed(fresh.userId, fresh.orgId); return { ok: true }; });
       if (!seeded.ok) return seeded.reason === "store_unavailable" ? json(res, 503, { error: seeded.reason }) : json(res, 403, { error: "forbidden" });
@@ -101,7 +107,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     let body;
     const attempted = []; // tools/call names that passed the scope check and are handed to the MCP handler (dry run, B-5.2.1)
     if (req.method === "POST") {
-      const fresh = await readAs(req, res, actor);
+      const fresh = await readAs(req, res, actor, lookup);
       if (!fresh) return;
       ({ body, actor } = fresh);
       if (body === null) return json(res, 400, { error: "invalid or oversized body" });
@@ -121,9 +127,9 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
 
   // A body can take as long as its sender likes. Admission is repeated once it has arrived, so that a membership removal,
   // disconnect or role change in between applies to this request. Answers 403 itself and returns null when refused.
-  async function readAs(req, res, actor) {
+  async function readAs(req, res, actor, lookup = isMember) {
     const body = await read(req);
-    const a = await admit(actor, { store, isMember });
+    const a = await admit(actor, { store, isMember: lookup });
     if (!a.ok) { log("denied", { path: req.url.split("?")[0], user: actor.userId, reason: a.reason }); json(res, 403, { error: "forbidden" }); return null; }
     return { body, actor: a.actor };
   }
@@ -455,6 +461,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
 
   const handler = (req, res) => handle(req, res).catch((e) => { log("error", { name: e?.name }); if (!res.headersSent) json(res, 500, { error: "internal" }); else res.end(); });
   handler.hub = hub;
+  handler.mcpLookups = mcpLookups.stats;
   return handler;
 }
 

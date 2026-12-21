@@ -17,6 +17,8 @@ const app = createApp({
   verify: createVerifier({ secretKey, publishableKey: cfg.publishableKey, issuer: cfg.issuer, resource: cfg.resource }),
   verifySession: createSessionVerifier({ secretKey, issuer: cfg.issuer, origin: new URL(cfg.resource).origin }),
   publishableKey: cfg.publishableKey,
+  // Optional in config.json; createApp refuses an unusable value and the server does not start.
+  mcpMembershipTimeoutMs: cfg.mcpMembershipTimeoutMs,
   isMember: clerkMembership(secretKey, cfg.publishableKey),
   store: new Store(`${ROOT}data/store.json`), issuer: cfg.issuer, resource: cfg.resource, log,
   // Development only: plain-http loopback destinations. createApp refuses it in production or off loopback.
