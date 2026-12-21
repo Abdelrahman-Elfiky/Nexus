@@ -3,17 +3,19 @@ import 'package:flutter/foundation.dart';
 import '../../../core/load_state.dart';
 import '../domain/dashboard_repository.dart';
 
-/// The dashboard list with search, collections and favorites. Favorites live in memory only for now.
+/// The dashboard list with search, collections and favorites.
 class LibraryController extends ChangeNotifier {
-  LibraryController(this.repository);
+  LibraryController(this.repository, {Set<String> favorites = const {}, this.onFavoritesChanged}) : favorites = {...favorites};
   final DashboardRepository repository;
+  final void Function(Set<String> ids)? onFavoritesChanged;
 
   LoadStatus status = LoadStatus.loading;
   String? message;
   List<DashboardSummary> all = const [];
   String query = '';
   String? collection;
-  final Set<String> favorites = {};
+  /// May name dashboards that are not in [all] right now; those are kept, and not shown.
+  final Set<String> favorites;
 
   /// Filter choices per dashboard, so they are still there when it is reopened.
   final Map<String, Map<String, String>> controls = {};
@@ -61,5 +63,6 @@ class LibraryController extends ChangeNotifier {
   void toggleFavorite(String id) {
     if (!favorites.remove(id)) favorites.add(id);
     notifyListeners();
+    onFavoritesChanged?.call({...favorites});
   }
 }

@@ -47,7 +47,7 @@ class AccountScreen extends StatelessWidget {
           ),
         ),
         const SectionHeader('Privacy'),
-        const Text('This build holds only synthetic data. It makes no network requests, stores no passwords or tokens, and forgets favorites and settings when closed.'),
+        const Text('This build holds only synthetic data. It makes no network requests and stores no passwords or tokens. Your favorites and theme are saved on this phone, without encryption. Filters reset when the app closes. This demo has no separate accounts.'),
         const SectionHeader('About'),
         const Text('Nexus 0.1.0 · foundation build'),
       ]),

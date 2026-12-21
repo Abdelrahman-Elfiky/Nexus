@@ -65,7 +65,10 @@ class _OverviewScreenState extends State<OverviewScreen> {
           final (headlines, events) = snapshot.data!;
           return ListenableBuilder(
             listenable: library,
-            builder: (context, _) => PageBody(children: [
+            builder: (context, _) {
+              // A saved favorite may point at a dashboard that is gone or no longer visible.
+              final hasFavorites = library.all.any((d) => library.favorites.contains(d.id));
+              return PageBody(children: [
               Text('Overview', style: theme.textTheme.headlineMedium),
               const SizedBox(height: Space.xs),
               Text('You are looking at synthetic demo data. No account or source is connected.', style: TextStyle(color: Palette.of(context).muted)),
@@ -73,9 +76,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 const SectionHeader('Headlines'),
                 _HeadlineGrid(headlines),
               ],
-              SectionHeader(library.favorites.isEmpty ? 'Dashboards' : 'Favorites', action: TextButton(onPressed: widget.onShowLibrary, child: const Text('See all'))),
+              SectionHeader(hasFavorites ? 'Favorites' : 'Dashboards', action: TextButton(onPressed: widget.onShowLibrary, child: const Text('See all'))),
               if (library.status == LoadStatus.empty) const Text('No dashboards yet.'),
-              for (final d in library.visible.where((d) => library.favorites.isEmpty || library.favorites.contains(d.id)).take(3))
+              for (final d in library.visible.where((d) => !hasFavorites || library.favorites.contains(d.id)).take(3))
                 Padding(
                   padding: const EdgeInsets.only(bottom: Space.m),
                   child: DashboardTile(summary: d, favorite: library.favorites.contains(d.id), onFavorite: () => library.toggleFavorite(d.id)),
@@ -87,7 +90,8 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   padding: const EdgeInsets.only(bottom: Space.s),
                   child: AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(e.title, style: theme.textTheme.titleSmall), Text(e.detail, style: theme.textTheme.bodySmall)])),
                 ),
-            ]),
+            ]);
+            },
           );
         },
       ),
