@@ -22,5 +22,8 @@
     "dequal": "2.0.3",
     "js-cookie": "3.0.8",
     "glob-to-regexp": "0.4.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0"
   }
 }

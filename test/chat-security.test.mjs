@@ -75,7 +75,8 @@ test("whoami and the removed document-write tools cannot be called, directly or 
   script = async function* () { for (const [i, n] of ["whoami", "create_dashboard", "update_dashboard", "workspace_create", "workspace_update"].entries()) results.push(yield { type: "tool_call", id: `x${i}`, name: n, args: { title: "x" } }); yield { type: "done" }; };
   const c = await newConv();   // signing in seeds the sample dashboard; compare after that
   const before = JSON.stringify(s.store.read());
-  await say(c.id, "write things"); await finished(c.id);
+  const unwatch = await openStream(c.id); // a watched conversation, as in the page: a slow run is not "nobody is there"
+  await say(c.id, "write things"); await finished(c.id); unwatch();
   assert.deepEqual(results.map((r) => r.error), Array(5).fill("unknown_tool"));
   assert.equal(JSON.stringify(s.store.read()), before, "nothing was written");
 });
