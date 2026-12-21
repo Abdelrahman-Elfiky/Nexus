@@ -21,7 +21,7 @@ import { buildServer } from "./tools.mjs";
 import { clientLabel, toolLabel } from "./log-safe.mjs";
 import { createConsent } from "./consent.mjs";
 import { hasSecret } from "./content.mjs";
-import { createCommit, MEMBERSHIP_TIMEOUT_MS } from "./commit.mjs";
+import { createCommit, createMcpCommit, createMembershipWatch, MEMBERSHIP_TIMEOUT_MS } from "./commit.mjs";
 import { createBoundedLookup } from "./membership-wait.mjs";
 
 const MAX_BODY = 128 * 1024;
@@ -29,7 +29,8 @@ const MAX_BODY = 128 * 1024;
 export function createApp({ verify, verifySession = verify, publishableKey = "", isMember: lookupMembership, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, membershipTimeoutMs = undefined, membershipFreshMs = undefined, membershipWatchMs = undefined, releaseBatchMs = undefined, egressDryRun = null, instanceLock = null, providerIdentity = null, mcpMembershipTimeoutMs = MEMBERSHIP_TIMEOUT_MS, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
   hub.setLog(log);
   // Every authoritative membership answer, wherever it was asked, also ends the grants it shows to be void.
-  const isMember = async (userId, orgId, options) => { const answer = await lookupMembership(userId, orgId, options); consent.membership(userId, orgId, answer); return answer; };
+  const watch = createMembershipWatch();
+  const isMember = async (userId, orgId, options) => { const answer = await lookupMembership(userId, orgId, options); watch.note(userId, orgId, answer); consent.membership(userId, orgId, answer); return answer; };
   // /mcp never waits without limit for that answer (membership-wait.mjs). A late answer can still END a grant, never give one.
   const mcpLookups = createBoundedLookup({ lookup: isMember, timeoutMs: mcpMembershipTimeoutMs, log });
   // Whatever was streaming when the last process ended can no longer be: say so, honestly.
@@ -82,8 +83,9 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     if (!a.ok) { log("denied", { path, user: v.principal.userId, reason: a.reason }); return json(res, 403, { error: "forbidden" }); }
     let actor = a.actor;
     // Every write this request makes is decided again under the store lock, against the mark read before admission.
-    // On /mcp the bounded lookup gives up first; the commit's own limit is only a backstop behind it.
-    const commit = createCommit({ store, isMember: lookup, principal: v.principal, epoch, expiresAt: v.expiresAt, log, ...(forMcp ? { membershipTimeoutMs: mcpMembershipTimeoutMs + 500 } : {}) });
+    // /mcp asks about membership before taking the store lock (createMcpCommit); /api asks while holding it (createCommit).
+    const writing = { store, principal: v.principal, epoch, expiresAt: v.expiresAt, log };
+    const commit = forMcp ? createMcpCommit({ ...writing, isMember: lookup, watch }) : createCommit({ ...writing, isMember });
     if (actor.scopes.includes(SCOPE_READ) && !store.isSeeded(actor.userId, actor.orgId)) {
       const seeded = await commit(() => ({ ok: true }), (fresh) => { store.seed(fresh.userId, fresh.orgId); return { ok: true }; });
       if (!seeded.ok) return seeded.reason === "store_unavailable" ? json(res, 503, { error: seeded.reason }) : json(res, 403, { error: "forbidden" });

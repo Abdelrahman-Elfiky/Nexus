@@ -35,3 +35,55 @@ export function createCommit({ store, isMember, principal, epoch, expiresAt = un
     }
   };
 }
+
+/** How old a membership answer may be when a change is made on the strength of it. */
+export const MAX_ANSWER_AGE_MS = 1000;
+
+/** Remembers, per person and organization, how often this process has been told that a membership ended or was replaced. */
+export function createMembershipWatch() {
+  const ids = new Map(), changes = new Map();
+  const key = (userId, orgId) => JSON.stringify([orgId, userId]);
+  return {
+    mark: (userId, orgId) => changes.get(key(userId, orgId)) ?? 0,
+    note(userId, orgId, answer) {
+      const k = key(userId, orgId), id = typeof answer === "string" ? answer : null;
+      if (!answer || (id && ids.has(k) && ids.get(k) !== id)) changes.set(k, (changes.get(k) ?? 0) + 1);
+      if (!answer) ids.delete(k); else if (id) ids.set(k, id);
+    },
+  };
+}
+
+/**
+ * The same contract as createCommit, for /mcp: the membership lookup is made BEFORE the store lock is taken, so the lock is
+ * never held while waiting for the network. Inside the lock, synchronously: everything Nexus itself holds is read again (token
+ * expiry, disconnect, role, ownership), and the answer is refused if a later one contradicted it or if it is too old.
+ * `isMember` must bound its own wait and report every answer to `watch`.
+ */
+export function createMcpCommit({ store, isMember, watch, principal, epoch, expiresAt = undefined, log = (_event, _fields) => {}, now = Date.now }) {
+  const unchanged = () => !(typeof expiresAt === "number" && expiresAt * 1000 <= now()) &&
+    store.connectionEpoch(principal.userId, principal.clientId) === epoch && !store.isRevoked(principal.userId, principal.clientId);
+  return async function commit(allow, write) {
+    try {
+      if (!unchanged()) return refusal("forbidden", "Not allowed.");
+      const mark = watch.mark(principal.userId, principal.orgId);
+      const a = await admit(principal, { store, isMember });
+      if (!a.ok) return refusal("forbidden", "Not allowed.");
+      const answered = now();
+      let stale = false;
+      const result = await store.authorized(async () => {
+        if (!unchanged() || watch.mark(principal.userId, principal.orgId) !== mark) return null;
+        if (now() - answered > MAX_ANSWER_AGE_MS) { stale = true; return null; }
+        return { ...a.actor, role: store.role(principal.userId, principal.orgId) };
+      }, (fresh) => {
+        const gate = allow(fresh);
+        return gate.ok ? write(fresh) : refusal(gate.code, "Not allowed.");
+      });
+      if (!stale) return result;
+      log("write_not_applied", { user: principal.userId, error: "membership_answer_too_old" });
+      return refusal("store_unavailable", "The change was not saved. Try again.");
+    } catch (e) {
+      log("write_not_applied", { user: principal.userId, error: e?.code ?? e?.name });
+      return refusal("store_unavailable", "The change was not saved. Try again.");
+    }
+  };
+}

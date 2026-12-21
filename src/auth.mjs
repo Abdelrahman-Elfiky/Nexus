@@ -1,4 +1,5 @@
 // AUTHENTICATION only: is this a genuine, current access token, issued by our Clerk instance, for this server?
+import { withAbort } from "./abortable-fetch.mjs"; // first: the Clerk SDK keeps the fetch it finds when it loads
 import { createClerkClient, verifyToken } from "@clerk/backend";
 import { SCOPE_READ } from "./config.mjs";
 
@@ -73,10 +74,12 @@ export function createSessionVerifier({ secretKey, issuer, origin, jwtKey = unde
  * Answers the membership's ID (consent is bound to it), null for "not a member", or true if Clerk named no usable ID.
  * A list that is incomplete and does not contain the organization is not an answer: it throws.
  */
-export function clerkMembership(secretKey, publishableKey) {
-  const clerk = createClerkClient({ secretKey, publishableKey, telemetry: { disabled: true } });
-  return async (userId, orgId) => {
-    const list = await clerk.users.getOrganizationMembershipList({ userId, limit: 100 });
+export function clerkMembership(secretKey, publishableKey, { apiUrl = undefined } = {}) {
+  // `apiUrl` is for tests, which point the real SDK at a stand-in on this machine. The server never sets it.
+  const clerk = createClerkClient({ secretKey, publishableKey, telemetry: { disabled: true }, ...(apiUrl ? { apiUrl } : {}) });
+  return async (userId, orgId, { signal } = {}) => {
+    // With a signal, giving up cancels the request itself. Without one, nothing is different.
+    const list = await withAbort(signal, () => clerk.users.getOrganizationMembershipList({ userId, limit: 100 }));
     return membershipIn(list, orgId);
   };
 }
