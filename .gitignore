@@ -7,7 +7,9 @@ secrets/
 data/
 .npm-cache/
 node_modules/
-vendor/
+# Downloaded Clerk package: restored by scripts/setup-clerk.mjs, never committed
+vendor/clerk-js-6.50.5/archive/
+vendor/clerk-js-6.50.5/extracted/
 
 # Temporary folders, including the browser profile under spike/
 .tmp/

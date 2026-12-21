@@ -9,9 +9,31 @@ OAuth client and tests. It is throwaway code, not the Nexus product.
 | `src/authz.mjs` | authorization: scopes, organization membership, ownership, role, disconnect |
 | `src/tools.mjs` | MCP tools `whoami`, `list_dashboards`, `get_dashboard`, `create_dashboard`, `update_dashboard` |
 | `src/app.mjs`, `server.mjs` | HTTP on loopback: metadata, `/mcp`, `GET /api/dashboards[/id]` |
-| `vendor/` | copies of Nexus's built dashboard validator and schema (the originals are untouched) |
+| `vendor/` | nine files copied from Nexus (committed) and the Clerk browser package (restored by script) |
 | `src/oauth-client.mjs` | lifecycle tests against real Clerk |
 | `test/` | offline tests (own signing key), Claude Code handshake, `dryrun/` stand-in rehearsal |
+
+## Setup from a clean checkout
+These steps have **not** been run end to end from a fresh clone, so a clone is not yet known to run.
+
+**Needs:** Node.js 22.14 or newer with npm. The credential and Clerk setup scripts for real sign-in also need Windows (DPAPI).
+
+| Step | Command (from this folder) | Network |
+|---|---|---|
+| 1. Install packages at the locked versions | `npm ci` | **yes** |
+| 2. Restore the Clerk browser package | `node scripts/setup-clerk.mjs` | **yes**, unless the verified archive is already present |
+| 3. Confirm Clerk is installed and unchanged | `node scripts/setup-clerk.mjs --check` | no |
+| 4. Confirm the Nexus files are unchanged | `cd vendor`, then `sha256sum -c SHA256SUMS` (Git Bash) | no |
+| Optional: check the archive against npm's signature | `node scripts/verify-pack.mjs` | **yes** (`--offline`: pinned checksum only, no network) |
+
+- **Committed Nexus files:** the backend cannot start without them. Where they came from, their licence, and why
+  their source revision is unknown (`D:\Nexus` had no commits) are in `vendor/PROVENANCE.md`.
+- **Clerk:** `@clerk/clerk-js` 6.50.5 is deliberately not in Git or `package.json`. The script downloads that exact
+  version, refuses anything that does not match the SHA-512 pinned in `scripts/clerk-pin.mjs`, and only then unpacks
+  it into `vendor/clerk-js-6.50.5/`. It exits with a non-zero code on failure and will not overwrite differing files
+  without `--replace`. The server still serves only the files allowed in `src/static.mjs`.
+- **Not in Git, created by you:** `secrets\` (see `CLERK-SETUP.md`). `config.json` holds public development values.
+- `scripts/sync-vendor.mjs` is not part of setup: it replaces the committed Nexus files.
 
 Run offline checks: `npm test` · `node test/claude-handshake.mjs` · `node test/dryrun/dryrun.mjs`
 Type check (uses the compiler already in the Nexus project, read-only):
