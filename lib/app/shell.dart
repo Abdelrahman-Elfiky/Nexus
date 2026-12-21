@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
@@ -26,7 +27,11 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
-  void _go(int i) => setState(() => _index = i);
+  void _go(int i) {
+    // Otherwise the search keyboard stays open over the next tab, or comes back later.
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _index = i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,19 @@ class _AppShellState extends State<AppShell> {
       const ActivityScreen(),
       const AccountScreen(),
     ]);
-    return Scaffold(
+    // Back on another tab returns to Home. On Home the app asks to leave itself (MainActivity
+    // then backgrounds it): left to Android's default, the activity is destroyed with its state.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_index == 0) {
+          SystemNavigator.pop();
+        } else {
+          _go(0);
+        }
+      },
+      child: Scaffold(
       body: wide
           ? Row(children: [
               NavigationRail(
@@ -58,6 +75,7 @@ class _AppShellState extends State<AppShell> {
               onDestinationSelected: _go,
               destinations: [for (final (icon, on, label) in _destinations) NavigationDestination(icon: Icon(icon), selectedIcon: Icon(on), label: label)],
             ),
+      ),
     );
   }
 }

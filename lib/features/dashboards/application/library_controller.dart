@@ -15,6 +15,9 @@ class LibraryController extends ChangeNotifier {
   String? collection;
   final Set<String> favorites = {};
 
+  /// Filter choices per dashboard, so they are still there when it is reopened.
+  final Map<String, Map<String, String>> controls = {};
+
   Future<void> load() async {
     status = LoadStatus.loading;
     notifyListeners();

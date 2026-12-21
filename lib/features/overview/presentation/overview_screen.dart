@@ -71,19 +71,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               Text('You are looking at synthetic demo data. No account or source is connected.', style: TextStyle(color: Palette.of(context).muted)),
               if (headlines.isNotEmpty) ...[
                 const SectionHeader('Headlines'),
-                Wrap(spacing: Space.m, runSpacing: Space.m, children: [
-                  for (final h in headlines)
-                    SizedBox(
-                      width: 170,
-                      child: AppCard(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(h.label, style: theme.textTheme.labelLarge),
-                          FittedBox(child: Text(h.value, style: theme.textTheme.headlineMedium)),
-                          Text(h.from, style: theme.textTheme.bodySmall?.copyWith(color: Palette.of(context).muted), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ]),
-                      ),
-                    ),
-                ]),
+                _HeadlineGrid(headlines),
               ],
               SectionHeader(library.favorites.isEmpty ? 'Dashboards' : 'Favorites', action: TextButton(onPressed: widget.onShowLibrary, child: const Text('See all'))),
               if (library.status == LoadStatus.empty) const Text('No dashboards yet.'),
@@ -105,4 +93,38 @@ class _OverviewScreenState extends State<OverviewScreen> {
       ),
     );
   }
+}
+
+/// Equal-width cards that fill the row: two on a phone, up to four on a wider screen.
+class _HeadlineGrid extends StatelessWidget {
+  const _HeadlineGrid(this.headlines);
+  final List<_Headline> headlines;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final theme = Theme.of(context);
+        final fit = box.maxWidth >= Breakpoint.medium ? 4 : (box.maxWidth >= 280 ? 2 : 1);
+        final perRow = headlines.length < fit ? headlines.length : fit;
+        Widget card(_Headline h) => AppCard(
+              key: ValueKey('headline-${h.from}'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(h.label, style: theme.textTheme.labelLarge),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(h.value, style: theme.textTheme.headlineMedium)),
+                Text(h.from, style: theme.textTheme.bodySmall?.copyWith(color: Palette.of(context).muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ]),
+            );
+        return Column(children: [
+          for (var i = 0; i < headlines.length; i += perRow) ...[
+            if (i > 0) const SizedBox(height: Space.m),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (var k = 0; k < perRow; k++) ...[
+                  if (k > 0) const SizedBox(width: Space.m),
+                  Expanded(child: i + k < headlines.length ? card(headlines[i + k]) : const SizedBox.shrink()),
+                ],
+              ]),
+            ),
+          ],
+        ]);
+      });
 }

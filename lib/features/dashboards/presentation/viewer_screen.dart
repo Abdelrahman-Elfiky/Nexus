@@ -22,7 +22,8 @@ class _ViewerScreenState extends State<ViewerScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller ??= ViewerController(AppScope.of(context).dashboards, widget.id)..load();
+    final scope = AppScope.of(context);
+    _controller ??= ViewerController(scope.dashboards, widget.id, controls: scope.library.controls.putIfAbsent(widget.id, () => {}))..load();
   }
 
   @override

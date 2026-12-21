@@ -9,7 +9,9 @@ const staleAfter = Duration(minutes: 15);
 
 /// One open dashboard. A failed refresh keeps the last data and says so.
 class ViewerController extends ChangeNotifier {
-  ViewerController(this.repository, this.id, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  ViewerController(this.repository, this.id, {DateTime Function()? clock, Map<String, String>? controls})
+      : _clock = clock ?? DateTime.now,
+        controls = controls ?? {};
   final DashboardRepository repository;
   final String id;
   final DateTime Function() _clock;
@@ -22,7 +24,7 @@ class ViewerController extends ChangeNotifier {
   NdsDashboard? dashboard;
   DashboardData? data;
   DateTime? _fetchedAt;
-  final Map<String, String> controls = {};
+  final Map<String, String> controls;
   int _request = 0;
   bool _disposed = false;
 

@@ -8,6 +8,7 @@ import '../../model/dashboard.dart';
 import '../charts.dart';
 import '../format.dart';
 import '../registry.dart';
+import 'sideways_scroll.dart';
 
 const _maxRows = 50;
 
@@ -44,10 +45,11 @@ WidgetRegistry defaultRegistry() {
         onSelect: spec.setControl == null ? null : (v) => render.select(spec.setControl, v),
       )));
 
-  registry.register<TableWidget>('table', (context, spec, render) => _withRows(context, spec, render, (rows) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+  registry.register<TableWidget>('table', (context, spec, render) => _withRows(context, spec, render, (rows) => SidewaysScroll(
         child: DataTable(
-          columnSpacing: Space.xl,
+          // Tighter than the Material default so a few columns fit a phone; wider tables scroll.
+          horizontalMargin: Space.s,
+          columnSpacing: Space.l,
           headingRowHeight: 40,
           showCheckboxColumn: false,
           columns: [for (final c in spec.columns) DataColumn(label: Text(c), numeric: rows.first[c] is num)],

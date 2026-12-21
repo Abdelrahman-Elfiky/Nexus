@@ -23,8 +23,9 @@ class LibraryScreen extends StatelessWidget {
           LoadStatus.offline => StateMessage(icon: Icons.cloud_off, title: 'You are offline', body: 'Connect to load your dashboards.', actionLabel: 'Try again', onAction: library.load),
           LoadStatus.error => StateMessage(icon: Icons.error_outline, title: 'Something went wrong', body: library.message ?? '', actionLabel: 'Try again', onAction: library.load),
           LoadStatus.ready => PageBody(children: [
-              TextField(
+              TextFormField(
                 key: const ValueKey('library-search'),
+                initialValue: library.query,
                 onChanged: library.search,
                 decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search dashboards', border: OutlineInputBorder(), isDense: true),
               ),
@@ -59,7 +60,11 @@ class DashboardTile extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: Palette.of(context).muted);
     return AppCard(
       key: ValueKey('dashboard-${summary.id}'),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ViewerScreen(id: summary.id, title: summary.title))),
+      onTap: () {
+        // Without this the keyboard reopens on the way back.
+        FocusManager.instance.primaryFocus?.unfocus();
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ViewerScreen(id: summary.id, title: summary.title)));
+      },
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
