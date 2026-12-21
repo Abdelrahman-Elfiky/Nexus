@@ -68,11 +68,23 @@ export function createSessionVerifier({ secretKey, issuer, origin, jwtKey = unde
   };
 }
 
-/** Current membership, asked of Clerk on every request: the token's organization is only a consent-time snapshot. */
+/**
+ * Current membership, asked of Clerk on every request: the token's organization is only a consent-time snapshot.
+ * Answers the membership's ID (consent is bound to it), null for "not a member", or true if Clerk named no usable ID.
+ * A list that is incomplete and does not contain the organization is not an answer: it throws.
+ */
 export function clerkMembership(secretKey, publishableKey) {
   const clerk = createClerkClient({ secretKey, publishableKey, telemetry: { disabled: true } });
   return async (userId, orgId) => {
     const list = await clerk.users.getOrganizationMembershipList({ userId, limit: 100 });
-    return list.data.some((x) => x.organization.id === orgId);
+    return membershipIn(list, orgId);
   };
+}
+
+/** Reads one answer out of a user's membership list (see clerkMembership). */
+export function membershipIn(list, orgId) {
+  const found = list.data.find((x) => x.organization.id === orgId);
+  if (found) return typeof found.id === "string" && found.id !== "" ? found.id : true;
+  if (!(list.totalCount <= list.data.length)) throw new Error("the membership list is incomplete");
+  return null;
 }

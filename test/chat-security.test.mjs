@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { sign, start, allowChat, approvePending, guardFor } from "./helpers.mjs";
+import { sign, start, allowChat, approvePending, guardFor, runnerDeps } from "./helpers.mjs";
 import { SessionHub } from "../src/sessions.mjs";
 import { createToolBridge, chatActor, CHAT_TOOLS } from "../src/bridge.mjs";
 import { allowedDestination, NEEDS } from "../src/authz.mjs";
@@ -127,9 +127,10 @@ test("earlier tool outcomes reach the provider as short summaries: status and ou
   script = async function* () { yield { type: "tool_call", id: "a", name: "destination_list", args: {} }; yield { type: "tool_call", id: "b", name: "destination_open", args: { destinationId: d.id } }; yield { type: "done" }; };
   const c = await newConv(true); seenMessages = [];
   await say(c.id, "open hist");
-  await sleep(120);
+  // Wait for the request to be visible, then for the command to reach the tab: no fixed delays.
+  for (let i = 0; i < 300 && !(await get(c.id)).messages.some((m) => m.role === "tool" && m.status === "running" && /approvalId/.test(m.detail ?? "")); i++) await sleep(10);
   await approvePending(s.resource, alice, await get(c.id));
-  await sleep(150);
+  for (let i = 0; i < 300 && commands.length === 0; i++) await sleep(10);
   await api(alice, "POST", `/api/conversations/${c.id}/cancel`);
   await finished(c.id, 1);
   script = async function* () { yield { type: "text_delta", text: "ok" }; yield { type: "done" }; };
@@ -182,7 +183,7 @@ test("a tool call after the session is gone is refused by Nexus before it reache
   let called = 0, result;
   const tools = { list: () => [{ name: "destination_list" }], call: async () => { called++; return { ok: true, value: {} }; } };
   const p = { name: "double", test: true, async *send() { alive = false; result = yield { type: "tool_call", id: "1", name: "destination_list", args: {} }; yield { type: "done" }; } };
-  const runner = new TurnRunner({ chats, provider: p, toolsFor: () => tools, presence, graceMs: 30000, timeoutMs: 3000 });
+  const runner = new TurnRunner({ chats, provider: p, toolsFor: () => tools, presence, graceMs: 30000, timeoutMs: 3000, ...runnerDeps(s.store) });
   runner.start({ actor, conversation: chats.get(conv.id), guard: guardFor(s.consent, actor, chats.get(conv.id)) });
   for (let i = 0; i < 100 && runner.isActive(conv.id); i++) await sleep(20);
   assert.equal(called, 0); assert.deepEqual([result.ok, result.error], [false, "session_ended"]);

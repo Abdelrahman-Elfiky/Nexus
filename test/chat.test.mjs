@@ -3,7 +3,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, rmSync } from "node:fs";
-import { sign, start, guardFor } from "./helpers.mjs";
+import { sign, start, guardFor, runnerDeps } from "./helpers.mjs";
 import { SessionHub } from "../src/sessions.mjs";
 import { ConversationStore, cleanText, CHAT_LIMITS } from "../src/conversations.mjs";
 import { NOT_CONFIGURED, providerStatus } from "../src/provider.mjs";
@@ -141,7 +141,7 @@ const mkRunner = (provider, tools, timeoutMs = 2000) => {
   const actor = { userId: "u", orgId: "o" };
   const conv = chats.create(actor).value;
   chats.append(conv.id, { role: "user", text: "hello", status: "saved" });
-  const runner = new TurnRunner({ chats, provider, toolsFor, timeoutMs });
+  const runner = new TurnRunner({ chats, provider, toolsFor, timeoutMs, ...runnerDeps(s.store) });
   const start = runner.start.bind(runner);
   runner.start = (o) => start({ ...o, guard: guardFor(s.consent, o.actor, chats.get(o.conversation.id)) });
   return { chats, conv: chats.get(conv.id), actor, runner };

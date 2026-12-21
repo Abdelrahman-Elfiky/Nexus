@@ -25,15 +25,18 @@ import { createCommit } from "./commit.mjs";
 
 const MAX_BODY = 128 * 1024;
 
-export function createApp({ verify, verifySession = verify, publishableKey = "", isMember, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, egressDryRun = null, instanceLock = null, providerIdentity = null, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
+export function createApp({ verify, verifySession = verify, publishableKey = "", isMember: lookupMembership, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, membershipTimeoutMs = undefined, membershipFreshMs = undefined, membershipWatchMs = undefined, releaseBatchMs = undefined, egressDryRun = null, instanceLock = null, providerIdentity = null, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
   hub.setLog(log);
+  // Every authoritative membership answer, wherever it was asked, also ends the grants it shows to be void.
+  const isMember = async (userId, orgId) => { const answer = await lookupMembership(userId, orgId); consent.membership(userId, orgId, answer); return answer; };
   // Whatever was streaming when the last process ended can no longer be: say so, honestly.
   chats.markInterrupted();
   // The tools a conversation's provider may ask for: the real ones, re-authorized at every call, acting on the bound tab only.
   const toolsFor = chatToolsFor ?? ((actor, conversationId) => createToolBridge({ actor, store, hub, tabId: () => chats.get(conversationId)?.tabId ?? null,
     recheck: async () => { const a = await admit(actor, { store, isMember }); return a.ok ? a.actor : null; } }));
   const presence = new Presence();
-  const turns = new TurnRunner({ chats, provider, toolsFor, timeoutMs: turnTimeoutMs, presence, graceMs: sessionGraceMs, log });
+  const turns = new TurnRunner({ chats, provider, toolsFor, timeoutMs: turnTimeoutMs, presence, graceMs: sessionGraceMs, log,
+    store, membership: (actor) => isMember(actor.userId, actor.orgId), lookupTimeoutMs: membershipTimeoutMs, freshMs: membershipFreshMs, watchMs: membershipWatchMs, batchMs: releaseBatchMs });
   consent.onChange(() => turns.recheck()); // a revoked or replaced grant stops its running replies at once
   const streamsOf = new Map();
   const sendTimes = new Map();

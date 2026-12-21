@@ -6,7 +6,7 @@ import { admit } from "./authz.mjs";
 export const MEMBERSHIP_TIMEOUT_MS = 3000;
 const refusal = (reason, message) => ({ ok: false, reason, path: "$", message });
 
-const within = (promise, ms) => new Promise((resolve, reject) => {
+export const within = (promise, ms) => new Promise((resolve, reject) => {
   const timer = setTimeout(() => reject(Object.assign(new Error("membership check timed out"), { name: "MembershipTimeout" })), ms);
   promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
 });

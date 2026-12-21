@@ -5,7 +5,8 @@
 //   name:   short label shown to the user (for example "Claude (Console API)"). Never "Claude" unless it really is.
 //   send({ messages, tools, signal, subject, gate }): an async generator, called once per reply.
 //     gate      REQUIRED. Call gate(payload) with the exact serialized body immediately before EVERY network request (every round
-//               and continuation), with no await in between. Send only if it returns exactly true. No gate means no request.
+//               and continuation), with no await in between. Send only if it returns exactly true. No gate means no request. It also refuses when the
+//               person's membership was not confirmed recently enough.
 //     messages  the conversation so far as { role: "user" | "assistant", text } (only messages that were really processed;
 //               messages saved while no provider was configured are not included), plus one short entry per earlier tool call:
 //               { role: "tool", tool, status: "ok" | "error" | "unconfirmed" | "cancelled", outcomeUnknown, text }. These carry the tool's

@@ -148,10 +148,16 @@ test("authorization is re-checked at every call: a revoked membership stops tool
   await sleep(150);
   s.members.delete("user_alice|org_a");
   release();
-  const done = await settle(alice, conv.id).catch(() => null);
+  await sleep(200);
   s.members.add("user_alice|org_a");
-  assert.equal(got[0].ok, true); assert.equal(got[1].error, "not_authorized");
+  const done = await json(api(alice, "GET", `/api/conversations/${conv.id}`));
+  assert.equal(got.length, 1, "the reply stopped: the second tool was never run and the provider was given nothing more");
+  assert.equal(got[0].ok, true);
+  assert.equal(done.turn.active, false);
+  assert.deepEqual(tools(done), [["destination_list", "ok"]]);
   assert.equal(commands.length, 0, "the navigation never happened");
+  assert.equal(s.consent.describe({ userId: "user_alice", orgId: "org_a" }, "chat").active, false, "the grant ended with the membership, and re-adding does not revive it");
+  allowChat(s.consent, "user_alice", "org_a"); // the person chooses again, for the tests below
   hub.disconnect({ userId: "user_alice", orgId: "org_a", tabId: TAB_A });
 });
 
@@ -198,9 +204,10 @@ test("a turn: cancel during a navigation leaves the row unconfirmed and the turn
   script = async function* () { yield { type: "tool_call", id: "n", name: "destination_open", args: { destinationId: d.id } }; yield { type: "text_delta", text: "never" }; yield { type: "done" }; };
   const conv = await newConv(alice, TAB_A);
   await say(alice, conv.id, "open slow");
-  await sleep(100);
-  await approvePending(s.resource, alice, await json(api(alice, "GET", `/api/conversations/${conv.id}`)));
-  await sleep(100);
+  const asked = async () => (await json(api(alice, "GET", `/api/conversations/${conv.id}`)));
+  for (let i = 0; i < 300 && !(await asked()).messages.some((m) => m.role === "tool" && /approvalId/.test(m.detail ?? "")); i++) await sleep(10);
+  await approvePending(s.resource, alice, await asked());
+  for (let i = 0; i < 300 && commands.length === 0; i++) await sleep(10);
   assert.deepEqual((await json(api(alice, "POST", `/api/conversations/${conv.id}/cancel`))), { cancelled: true });
   const done = await settle(alice, conv.id);
   assert.deepEqual(tools(done), [["destination_open", "unconfirmed"]]);

@@ -25,6 +25,8 @@ export function sign(resource, { user = "user_alice", org = "org_a", scope = SCO
   return `${input}.${createSign("RSA-SHA256").update(input).sign(key).toString("base64url")}`;
 }
 
+/** A synthetic membership ID, as the real lookup returns one. */
+export const memberId = (user, org) => `orgmem_${user}_${org}`;
 export const TEST_IDENTITY = Object.freeze({ vendor: "test-vendor", endpoint: "http://127.0.0.1/fake", model: "test-model-name", account: "test-account", configVersion: "1" });
 
 // TEST FIXTURES ONLY: what an operator and then a person would do, through the real consent service. Nothing in src calls these.
@@ -38,12 +40,12 @@ function give(consent, actor, kind, tier) {
 }
 export function allowChat(consent, user = "user_alice", org = "org_a", tier = "T1") {
   if (!consent.switches.on(org)) enableOrg(consent, org);
-  give(consent, { userId: user, orgId: org, clientId: "nexus-web" }, "chat", tier);
+  give(consent, { userId: user, orgId: org, clientId: "nexus-web", membershipId: memberId(user, org) }, "chat", tier);
 }
 export function allowMcp(consent, user = "user_alice", org = "org_a", clientId = "client_test", tier = "T1") {
   if (!consent.switches.on(org)) enableOrg(consent, org);
   consent.mcpGuard({ userId: user, orgId: org, clientId }); // the server has seen this client
-  give(consent, { userId: user, orgId: org, clientId }, "mcp", tier);
+  give(consent, { userId: user, orgId: org, clientId, membershipId: memberId(user, org) }, "mcp", tier);
 }
 
 /** Write access must be recorded. Records the editor role for these `user|org` pairs where no role is recorded yet. */
@@ -54,6 +56,7 @@ export function editors(store, pairs = ["user_alice|org_a", "user_alice|org_b", 
 export async function start(port, { hub = undefined, devLoopback = false, env = undefined, store: shared = undefined, chat = {} } = {}) {
   const resource = `http://localhost:${port}/mcp`;
   const members = new Set(["user_alice|org_a", "user_bob|org_b"]);
+  const memberIds = new Map(); // set a key to give a re-added person a new membership ID
   mkdirSync(`${ROOT}.state`, { recursive: true }); // runtime folder, not in Git: tests create it
   const dir = mkdtempSync(`${ROOT}.state/test-`);
   const store = shared ?? new Store(`${dir}/store.json`);
@@ -62,8 +65,8 @@ export async function start(port, { hub = undefined, devLoopback = false, env = 
   const verify = createVerifier({ secretKey: "sk_test_offline_dummy", publishableKey: PK, issuer: ISSUER, resource, jwtKey: KEY.publicKey });
   // The real consent service with a held instance lock and a FAKE provider identity. Sharing is still off until a test turns it on.
   const consent = createConsent({ store, lock: { held: () => true }, providerIdentity: TEST_IDENTITY });
-  const close = await listen(createApp({ verify, verifySession: createSessionVerifier({ secretKey: "sk_test_offline_dummy", issuer: ISSUER, origin: new URL(resource).origin, jwtKey: KEY.publicKey }), publishableKey: PK, isMember: async (u, o) => members.has(`${u}|${o}`), store, issuer: ISSUER, resource, ...(hub ? { hub } : {}), ...(devLoopback ? { devLoopback } : {}), ...(env ? { env } : {}), consent, ...chat, log: (e, f) => { logs.push(JSON.stringify([e, f])); } }), port);
-  return { resource, store, members, logs, verify, dir, close, consent };
+  const close = await listen(createApp({ verify, verifySession: createSessionVerifier({ secretKey: "sk_test_offline_dummy", issuer: ISSUER, origin: new URL(resource).origin, jwtKey: KEY.publicKey }), publishableKey: PK, isMember: async (u, o) => members.has(`${u}|${o}`) && (memberIds.get(`${u}|${o}`) ?? memberId(u, o)), store, issuer: ISSUER, resource, ...(hub ? { hub } : {}), ...(devLoopback ? { devLoopback } : {}), ...(env ? { env } : {}), consent, ...chat, log: (e, f) => { logs.push(JSON.stringify([e, f])); } }), port);
+  return { resource, store, members, memberIds, logs, verify, dir, close, consent };
 }
 
 export async function rpc(resource, token, method, params = {}) {
@@ -117,10 +120,13 @@ export async function approvePending(resource, token, conversation) {
   }
 }
 
+/** What the turn engine needs besides a provider: the store whose lock guards its writes, and a membership lookup. */
+export const runnerDeps = (store) => ({ store, membership: async (a) => memberId(a.userId, a.orgId) });
+
 /** For tests that drive the turn engine itself: a real grant for this actor, with the given conversation's messages written under it. */
 export function guardFor(consent, actor, conversation) {
   allowChat(consent, actor.userId, actor.orgId);
-  const guard = consent.chatTurn(actor);
+  const guard = consent.chatTurn({ ...actor, membershipId: memberId(actor.userId, actor.orgId) });
   for (const m of conversation.messages) guard.remember(m.id);
   return guard;
 }

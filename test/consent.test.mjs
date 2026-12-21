@@ -15,14 +15,14 @@ import { SessionHub } from "../src/sessions.mjs";
 import { Store } from "../src/store.mjs";
 import { createAnthropicProvider } from "../src/providers/anthropic.mjs";
 import { message, respond, startFake, text, toolUse } from "./fake-anthropic.mjs";
-import { TEST_IDENTITY, allowChat, allowMcp, enableOrg, rpc, sign, start, tool, editors } from "./helpers.mjs";
+import { memberId, TEST_IDENTITY, allowChat, allowMcp, enableOrg, rpc, sign, start, tool, editors } from "./helpers.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SECRET = "sk-ant-api03-abcdefghijklmnop";
 const dirs = [];
 const tmp = () => { mkdirSync(`${ROOT}.state`, { recursive: true }); const d = mkdtempSync(`${ROOT}.state/test-consent-`); dirs.push(d); return d; };
-const ALICE = { userId: "user_alice", orgId: "org_a", clientId: "nexus-web" };
-const CLIENT = { userId: "user_alice", orgId: "org_a", clientId: "client_test" };
+const ALICE = { userId: "user_alice", orgId: "org_a", clientId: "nexus-web", membershipId: memberId("user_alice", "org_a") };
+const CLIENT = { userId: "user_alice", orgId: "org_a", clientId: "client_test", membershipId: memberId("user_alice", "org_a") };
 
 /** A consent service on its own folder, with switchable lock, clock, provider identity and audit. */
 function service({ dir = tmp(), enable = true } = {}) {

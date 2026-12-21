@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { createAudit } from "./audit.mjs";
 import { createSwitches } from "./switches.mjs";
 import { hasSecret, minimizeResult } from "./content.mjs";
+import { membershipIdOf } from "./authz.mjs";
 import { classify, decide, isClientId, POLICY_VERSION } from "./egress-policy.mjs";
 import { clientLabel } from "./log-safe.mjs";
 
@@ -81,6 +82,8 @@ export function createConsent({ store, lock = null, providerIdentity = null, now
     if (kind === "chat" && store.role(actor.userId, actor.orgId) !== "editor") return no("not_allowed");
     const key = keyOf(actor, kind, to.recipient);
     if (revision !== revisionOf(key)) return no("stale");
+    // A grant belongs to ONE membership instance. Without an identity for it, no grant can exist.
+    if (!membershipIdOf(actor.membershipId)) return no("membership_unknown");
     const current = grants.get(key);
     // T1 is its own, later choice on top of a T0 grant that is in force now.
     if (tier === "T1" && !(current && alive(current))) return no("t0_required");
@@ -89,7 +92,7 @@ export function createConsent({ store, lock = null, providerIdentity = null, now
     bump(key);
     // A replacement grant starts with nothing visible to the recipient.
     grants.set(key, { kind, userId: actor.userId, orgId: actor.orgId, clientId: to.clientId, recipient: to.recipient, tier, policyVersion: POLICY_VERSION,
-      grantedAt: t, expiresAt: t + ttlMs, epoch: store.connectionEpoch(actor.userId, to.clientId), switchStamp, messages: new Set() });
+      membershipId: actor.membershipId, grantedAt: t, expiresAt: t + ttlMs, epoch: store.connectionEpoch(actor.userId, to.clientId), switchStamp, messages: new Set() });
     notify();
     return { ok: true };
   }
@@ -112,6 +115,19 @@ export function createConsent({ store, lock = null, providerIdentity = null, now
     return { ok: true };
   }
 
+  /**
+   * The answer of an authoritative membership lookup. "Not a member" ends every grant of that person in that organization; a
+   * different membership ID ends every grant made under the old one, so removal and re-adding never revives consent. Any other
+   * answer (no identity, a failed lookup) changes nothing here: nothing is granted or used on the strength of it.
+   */
+  function membership(userId, orgId, answer) {
+    const gone = answer === false || answer === null, id = membershipIdOf(answer);
+    if (!gone && !id) return;
+    let ended = false;
+    for (const [key, g] of grants) if (g.userId === userId && g.orgId === orgId && (gone || g.membershipId !== id)) { grants.delete(key); bump(key); ended = true; }
+    if (ended) notify();
+  }
+
   function describe(actor, kind, clientId) {
     const to = target(actor, kind, clientId);
     if (!to) return null;
@@ -123,9 +139,12 @@ export function createConsent({ store, lock = null, providerIdentity = null, now
   function chatTurn(actor) {
     const p = providerKey();
     const g = p ? grants.get(keyOf(actor, "chat", p)) : undefined;
-    if (!g || !alive(g)) return null;
+    if (!g || g.membershipId !== actor.membershipId || !alive(g)) return null;
     return {
       tier: g.tier,
+      membershipId: g.membershipId,
+      /** Membership was confirmed removed: the grants of this person in this organization end now. */
+      end: () => membership(g.userId, g.orgId, false),
       alive: () => alive(g),
       /** The last check before bytes leave. Synchronous on purpose: nothing may happen between it and the request. */
       gate: (payload) => alive(g) && !hasSecret(payload),
@@ -148,7 +167,7 @@ export function createConsent({ store, lock = null, providerIdentity = null, now
     return {
       offers: (tool) => classify(tool)?.mvpOffered === true && classify(tool).confirm !== true,
       /** The grant in force now, or null. */
-      check(tool) { const g = to ? grants.get(keyOf(actor, "mcp", to.recipient)) : undefined; return g && alive(g) && allowsTool(g, tool) ? g : null; },
+      check(tool) { const g = to ? grants.get(keyOf(actor, "mcp", to.recipient)) : undefined; return g && g.membershipId === actor.membershipId && alive(g) && allowsTool(g, tool) ? g : null; },
       still: (g) => alive(g),
       minimize: minimizeResult,
       secret: hasSecret,
@@ -156,7 +175,7 @@ export function createConsent({ store, lock = null, providerIdentity = null, now
   }
 
   return {
-    grant, revoke, describe, chatTurn, mcpGuard, switches,
+    grant, revoke, describe, chatTurn, mcpGuard, membership, switches,
     clients: (actor) => [...(seen.get(who(actor)) ?? [])],
     provider: () => { if (!providerKey()) return null; const i = identity(); return { vendor: i.vendor, endpoint: i.endpoint, model: i.model, account: i.account }; },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },

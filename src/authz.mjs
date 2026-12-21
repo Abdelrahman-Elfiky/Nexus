@@ -8,6 +8,9 @@ export const NEEDS = { whoami: SCOPE_READ, list_dashboards: SCOPE_READ, get_dash
   // role, exactly like the tools that change documents. No new scope exists and none is needed.
   destination_list: SCOPE_READ, nexus_status: SCOPE_READ, destination_open: SCOPE_WRITE, workspace_home: SCOPE_WRITE, navigate_back: SCOPE_WRITE };
 
+/** A membership lookup answers the membership's own ID, false/null for "not a member", or (no identity) true. */
+export const membershipIdOf = (answer) => typeof answer === "string" && /^[\x21-\x7e]{1,200}$/.test(answer) ? answer : null;
+
 /** Checks everything that does not depend on one particular dashboard. */
 export async function admit(principal, { store, isMember }) {
   if (!principal.orgId) return { ok: false, reason: "token names no organization" };
@@ -15,7 +18,8 @@ export async function admit(principal, { store, isMember }) {
   let member = false;
   try { member = await isMember(principal.userId, principal.orgId); } catch { return { ok: false, reason: "membership could not be confirmed" }; }
   if (!member) return { ok: false, reason: "not a member of the organization" };
-  return { ok: true, actor: { ...principal, role: store.role(principal.userId, principal.orgId) } };
+  // The membership instance, when the lookup names one. Always overwritten: a principal can never bring its own.
+  return { ok: true, actor: { ...principal, role: store.role(principal.userId, principal.orgId), membershipId: membershipIdOf(member) } };
 }
 
 /**

@@ -27,7 +27,7 @@ if (mode === "hold") {
     d.seeded.held = true;
   });
 } else if (mode === "disconnect" || mode === "reconnect") {
-  (await store()).setRevoked("synthetic-user", "client_test", mode === "disconnect"); say({});
+  (await store()).setRevoked("synthetic-user", arg || "client_test", mode === "disconnect"); say({});
 } else if (mode === "demote") {
   (await store()).setRole("synthetic-user", "synthetic-org", "viewer"); say({});
 } else if (mode === "churn") {

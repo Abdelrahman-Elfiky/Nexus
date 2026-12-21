@@ -42,7 +42,7 @@ const verifiers = (port) => {
 const start = async (extra = {}) => {
   const dir = sub(); made.push(dir);
   const v = verifiers(extra.port ?? PORT); const exits = [];
-  const run = await launch({ cfg: { publishableKey: PK, issuer: ISSUER }, ...v, isMember: async (u, o) => `${u}|${o}` === "user_alice|org_a", avoidPort: OTHER, port: PORT, dir, env: OK_ENV, onExit: (r) => exits.push(r), ...extra });
+  const run = await launch({ cfg: { publishableKey: PK, issuer: ISSUER }, ...v, isMember: async (u, o) => `${u}|${o}` === "user_alice|org_a" && "orgmem_synthetic_alice", avoidPort: OTHER, port: PORT, dir, env: OK_ENV, onExit: (r) => exits.push(r), ...extra });
   return { run, dir, exits, v };
 };
 const sessionToken = (origin) => sign(`${origin}/mcp`, { user: "user_alice", header: { typ: "JWT", cat: "cl_B7d4PD111AAA" }, claims: { aud: undefined, org_id: undefined, scope: undefined, client_id: undefined, azp: origin, sid: "sess_test", o: { id: "org_a" } } });
