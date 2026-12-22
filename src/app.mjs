@@ -21,26 +21,28 @@ import { buildServer } from "./tools.mjs";
 import { clientLabel, toolLabel } from "./log-safe.mjs";
 import { createConsent } from "./consent.mjs";
 import { hasSecret } from "./content.mjs";
-import { createCommit, createMcpCommit, createMembershipWatch, MEMBERSHIP_TIMEOUT_MS } from "./commit.mjs";
+import { createCommit, createVerifiedCommit, createMembershipWatch, MEMBERSHIP_TIMEOUT_MS } from "./commit.mjs";
 import { createBoundedLookup } from "./membership-wait.mjs";
 
 const MAX_BODY = 128 * 1024;
 
-export function createApp({ verify, verifySession = verify, publishableKey = "", isMember: lookupMembership, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, membershipTimeoutMs = undefined, membershipFreshMs = undefined, membershipWatchMs = undefined, releaseBatchMs = undefined, egressDryRun = null, instanceLock = null, providerIdentity = null, mcpMembershipTimeoutMs = MEMBERSHIP_TIMEOUT_MS, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
+export function createApp({ verify, verifySession = verify, publishableKey = "", isMember: lookupMembership, store, issuer, resource, log = (_event, _fields) => {}, hub = new SessionHub(), tickets = new ViewerTickets(), devLoopback = false, env = process.env, chats = new ConversationStore(join(dirname(store.path), "conversations.json")), provider = null, chatToolsFor = undefined, turnTimeoutMs = 120000, streamBeatMs = 10000, sessionGraceMs = 30000, membershipTimeoutMs = undefined, membershipFreshMs = undefined, membershipWatchMs = undefined, releaseBatchMs = undefined, egressDryRun = null, instanceLock = null, providerIdentity = null, requestMembershipTimeoutMs = MEMBERSHIP_TIMEOUT_MS, consent = createConsent({ store, lock: instanceLock, providerIdentity }) }) {
   hub.setLog(log);
   // Every authoritative membership answer, wherever it was asked, also ends the grants it shows to be void.
   const watch = createMembershipWatch();
   const isMember = async (userId, orgId, options) => { const answer = await lookupMembership(userId, orgId, options); watch.note(userId, orgId, answer); consent.membership(userId, orgId, answer); return answer; };
-  // /mcp never waits without limit for that answer (membership-wait.mjs). A late answer can still END a grant, never give one.
-  const mcpLookups = createBoundedLookup({ lookup: isMember, timeoutMs: mcpMembershipTimeoutMs, log });
+  // No request waits without limit for that answer (membership-wait.mjs): /mcp, /api, the viewer and the lookups the chat engine
+  // makes. A late answer can still END a grant, never give one.
+  const lookups = createBoundedLookup({ lookup: isMember, timeoutMs: requestMembershipTimeoutMs, log });
+  const background = lookups.forRequest(null);
   // Whatever was streaming when the last process ended can no longer be: say so, honestly.
   chats.markInterrupted();
   // The tools a conversation's provider may ask for: the real ones, re-authorized at every call, acting on the bound tab only.
   const toolsFor = chatToolsFor ?? ((actor, conversationId) => createToolBridge({ actor, store, hub, tabId: () => chats.get(conversationId)?.tabId ?? null,
-    recheck: async () => { const a = await admit(actor, { store, isMember }); return a.ok ? a.actor : null; } }));
+    recheck: async () => { const a = await admit(actor, { store, isMember: background }); return a.ok ? a.actor : null; } }));
   const presence = new Presence();
   const turns = new TurnRunner({ chats, provider, toolsFor, timeoutMs: turnTimeoutMs, presence, graceMs: sessionGraceMs, log,
-    store, membership: (actor) => isMember(actor.userId, actor.orgId), lookupTimeoutMs: membershipTimeoutMs, freshMs: membershipFreshMs, watchMs: membershipWatchMs, batchMs: releaseBatchMs });
+    store, membership: (actor) => background(actor.userId, actor.orgId), lookupTimeoutMs: membershipTimeoutMs, freshMs: membershipFreshMs, watchMs: membershipWatchMs, batchMs: releaseBatchMs });
   consent.onChange(() => turns.recheck()); // a revoked or replaced grant stops its running replies at once
   const streamsOf = new Map();
   const sendTimes = new Map();
@@ -77,15 +79,16 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     const v = await (path.startsWith("/api/") && isSessionToken(req.headers.authorization) ? verifySession : verify)(req.headers.authorization);
     if (!v.ok) { log("refused", { path, reason: v.reason }); return challenge(res, 401, "invalid_token"); }
     const epoch = store.connectionEpoch(v.principal.userId, v.principal.clientId);
-    const forMcp = path === "/mcp";
-    const lookup = forMcp ? mcpLookups.forRequest(res) : isMember;
+    const lookup = lookups.forRequest(res);
     const a = await admit(v.principal, { store, isMember: lookup });
     if (!a.ok) { log("denied", { path, user: v.principal.userId, reason: a.reason }); return json(res, 403, { error: "forbidden" }); }
     let actor = a.actor;
     // Every write this request makes is decided again under the store lock, against the mark read before admission.
-    // /mcp asks about membership before taking the store lock (createMcpCommit); /api asks while holding it (createCommit).
-    const writing = { store, principal: v.principal, epoch, expiresAt: v.expiresAt, log };
-    const commit = forMcp ? createMcpCommit({ ...writing, isMember: lookup, watch }) : createCommit({ ...writing, isMember });
+    // /mcp asks about membership BEFORE taking the store lock (createVerifiedCommit). /api writes keep the M7 rule of asking again
+    // under the lock, so that a removal while waiting for it still stops the write; that wait is now bounded, capped and
+    // cancelled when the browser leaves, and the backstop below only matters if the bounded lookup is somehow bypassed.
+    const writing = { store, principal: v.principal, epoch, expiresAt: v.expiresAt, log, isMember: lookup };
+    const commit = path === "/mcp" ? createVerifiedCommit({ ...writing, watch }) : createCommit({ ...writing, membershipTimeoutMs: requestMembershipTimeoutMs + 500 });
     if (actor.scopes.includes(SCOPE_READ) && !store.isSeeded(actor.userId, actor.orgId)) {
       const seeded = await commit(() => ({ ok: true }), (fresh) => { store.seed(fresh.userId, fresh.orgId); return { ok: true }; });
       if (!seeded.ok) return seeded.reason === "store_unavailable" ? json(res, 503, { error: seeded.reason }) : json(res, 403, { error: "forbidden" });
@@ -129,7 +132,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
 
   // A body can take as long as its sender likes. Admission is repeated once it has arrived, so that a membership removal,
   // disconnect or role change in between applies to this request. Answers 403 itself and returns null when refused.
-  async function readAs(req, res, actor, lookup = isMember) {
+  async function readAs(req, res, actor, lookup = lookups.forRequest(res)) {
     const body = await read(req);
     const a = await admit(actor, { store, isMember: lookup });
     if (!a.ok) { log("denied", { path: req.url.split("?")[0], user: actor.userId, reason: a.reason }); json(res, 403, { error: "forbidden" }); return null; }
@@ -369,7 +372,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     let n = 0;
     const beat = setInterval(async () => {
       send({ type: "ping" });
-      if (++n % 2 === 0 || streamBeatMs < 1000) { const a = await admit(actor, { store, isMember }).catch(() => ({ ok: false })); if (!a.ok) end("not_authorized"); }
+      if (++n % 2 === 0 || streamBeatMs < 1000) { const a = await admit(actor, { store, isMember: lookups.forRequest(res) }).catch(() => ({ ok: false })); if (!a.ok) end("not_authorized"); }
     }, streamBeatMs);
     req.on("close", () => end());
   }
@@ -397,7 +400,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
     const t = tickets.take(ticket);
     if (!t) return plain(404);
     let member = false;
-    try { member = await isMember(t.userId, t.orgId); } catch { /* treated as not a member */ }
+    try { member = await lookups.forRequest(res)(t.userId, t.orgId); } catch { /* treated as not a member */ }
     if (!member) return plain(404);
     // A link issued before a disconnect is dead, also after a later reconnect.
     if (store.isRevoked(t.userId, t.clientId) || store.connectionEpoch(t.userId, t.clientId) !== t.epoch) return plain(404);
@@ -438,7 +441,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
       req.socket.setTimeout(0);
       // Same boundary as a conversation stream: a person who is no longer admitted loses the link at the next re-check.
       const beat = setInterval(async () => {
-        const a = await admit(actor, { store, isMember }).catch(() => ({ ok: false }));
+        const a = await admit(actor, { store, isMember: lookups.forRequest(res) }).catch(() => ({ ok: false }));
         if (!a.ok || !allowedSession(a.actor).ok) { clearInterval(beat); hub.disconnect(who(tabId)); }
       }, streamBeatMs);
       res.on("close", () => { clearInterval(beat); link.detach(); });
@@ -463,7 +466,7 @@ export function createApp({ verify, verifySession = verify, publishableKey = "",
 
   const handler = (req, res) => handle(req, res).catch((e) => { log("error", { name: e?.name }); if (!res.headersSent) json(res, 500, { error: "internal" }); else res.end(); });
   handler.hub = hub;
-  handler.mcpLookups = mcpLookups.stats;
+  handler.membershipLookups = lookups.stats;
   return handler;
 }
 

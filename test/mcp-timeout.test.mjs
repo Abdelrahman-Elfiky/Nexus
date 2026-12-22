@@ -48,7 +48,7 @@ async function nexus(t, { timeoutMs = SHORT, lockBefore = undefined } = {}) {
   store.destinations = () => { x.toolRuns++; return destinations(); };
   handler = createApp({
     verify: createVerifier({ secretKey: "sk_test_offline_dummy", publishableKey: PK, issuer: ISSUER, resource, jwtKey: KEY.publicKey }),
-    publishableKey: PK, issuer: ISSUER, resource, store, consent: x.consent, mcpMembershipTimeoutMs: timeoutMs,
+    publishableKey: PK, issuer: ISSUER, resource, store, consent: x.consent, requestMembershipTimeoutMs: timeoutMs,
     isMember: (userId, orgId, options) => {
       const held = x.hold?.(userId);
       if (!held) return Promise.resolve(x.members.get(`${userId}|${orgId}`) ?? null);
@@ -57,7 +57,7 @@ async function nexus(t, { timeoutMs = SHORT, lockBefore = undefined } = {}) {
     },
     log: (event, fields) => { x.logs.push([event, fields]); },
   });
-  x.stats = handler.mcpLookups;
+  x.stats = handler.membershipLookups;
   x.ended = () => x.logs.filter(([e]) => e === "membership_wait_ended").map(([, f]) => f.reason);
   await lockBefore?.(x);
   t.after(async () => {
@@ -250,7 +250,7 @@ test("many slow requests at once: all refused, outstanding lookups stay capped, 
 test("unusable limits are refused when the app is built", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "nexus-mcp-timeout-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const build = (mcpMembershipTimeoutMs) => () => createApp({ store: new Store(join(dir, "store.json")), resource: "http://127.0.0.1:1/mcp", issuer: ISSUER, verify: async () => ({ ok: false }), isMember: async () => null, chats: { markInterrupted() {} }, consent: { onChange() {}, membership() {} }, mcpMembershipTimeoutMs });
+  const build = (requestMembershipTimeoutMs) => () => createApp({ store: new Store(join(dir, "store.json")), resource: "http://127.0.0.1:1/mcp", issuer: ISSUER, verify: async () => ({ ok: false }), isMember: async () => null, chats: { markInterrupted() {} }, consent: { onChange() {}, membership() {} }, requestMembershipTimeoutMs });
   for (const bad of [0, -1, 99, 10001, 1.5, NaN, Infinity, "3000", null]) assert.throws(build(bad), /timeout must be/, String(bad));
   for (const good of [100, 10000, MEMBERSHIP_TIMEOUT_MS, undefined]) assert.doesNotThrow(build(good), String(good));
   assert.equal(MEMBERSHIP_TIMEOUT_MS, 3000);

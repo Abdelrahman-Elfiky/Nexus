@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createApp } from "../src/app.mjs";
 import { clerkMembership, createVerifier } from "../src/auth.mjs";
-import { createMcpCommit, createMembershipWatch, MAX_ANSWER_AGE_MS } from "../src/commit.mjs";
+import { createVerifiedCommit, createMembershipWatch, MAX_ANSWER_AGE_MS } from "../src/commit.mjs";
 import { createConsent } from "../src/consent.mjs";
 import { MAX_PENDING_PER_PERSON } from "../src/membership-wait.mjs";
 import { Store } from "../src/store.mjs";
@@ -67,10 +67,10 @@ async function nexus(t, { isMember, timeoutMs = 500 }) {
   x.consent = createConsent({ store, lock: { held: () => true }, providerIdentity: TEST_IDENTITY, switches: { stamp: () => "synthetic", on: () => true } });
   handler = createApp({
     verify: createVerifier({ secretKey: "sk_test_offline_dummy", publishableKey: PK, issuer: ISSUER, resource, jwtKey: KEY.publicKey }),
-    publishableKey: PK, issuer: ISSUER, resource, store, consent: x.consent, isMember, mcpMembershipTimeoutMs: timeoutMs,
+    publishableKey: PK, issuer: ISSUER, resource, store, consent: x.consent, isMember, requestMembershipTimeoutMs: timeoutMs,
     log: (event, fields) => { x.logs.push([event, fields]); },
   });
-  x.stats = handler.mcpLookups;
+  x.stats = handler.membershipLookups;
   t.after(async () => { for (const c of x.clients) await c.close(); });
   return x;
 }
@@ -244,7 +244,7 @@ function committer(t, { during = () => {}, answer = "orgmem_alice_1", now = Date
   store.setRole("user_alice", "org_a", "editor");
   const watch = createMembershipWatch();
   const isMember = async (u, o) => { watch.note(u, o, answer); await during({ store, watch }); return answer; };
-  const commit = createMcpCommit({ store, watch, isMember, principal: { ...ALICE, clientId: "client_test", scopes: [] }, epoch: "", expiresAt, now });
+  const commit = createVerifiedCommit({ store, watch, isMember, principal: { ...ALICE, clientId: "client_test", scopes: [] }, epoch: "", expiresAt, now });
   const written = [];
   const run = () => commit((fresh) => (fresh.role === "editor" ? { ok: true } : { ok: false, code: "forbidden" }), (fresh) => { written.push(fresh.membershipId); return { ok: true }; });
   return { store, watch, run, written };
