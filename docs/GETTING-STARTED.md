@@ -36,8 +36,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-all.ps1
 `backend/scripts/clerk-pin.mjs`), and runs `flutter pub get` (versions locked in `mobile/pubspec.lock`). `test-all.ps1` runs the repository check, the backend suite
 (`npm test`), `flutter analyze` and `flutter test`. Add `-SkipMobile` to either script to work on the backend alone.
 
-To build a debug APK that is **not** connected to anything (it will say it has no backend address) you can run `flutter build apk --debug` inside `mobile`. It is only useful to
-prove the toolchain works.
+A plain `flutter build apk --debug` inside `mobile` (no `--dart-define`) produces a **development** APK that talks to `localhost:8787` (useful with `adb reverse`, see [NETWORK.md](NETWORK.md) option C).
+It is not distributable. The scripts below always embed a backend origin, and a **release** build without a valid `https` origin refuses to start (it shows a configuration screen and makes no request).
 
 ## Part B — connect your own backend
 
@@ -84,7 +84,7 @@ empty native step and can update an installed app in place).
 
 ### B7. Install and use
 Enable USB debugging on the phone, then `adb install -r mobile\build\app\outputs\flutter-apk\app-debug.apk` — or copy the file to the phone and open it. Open Nexus, sign in with a user
-from **your** Clerk application, and use the dashboards. The app shows a clear message instead of starting if it was built without a valid backend address.
+from **your** Clerk application, and use the dashboards. A release build shows a clear configuration message instead of starting if it has no valid https backend address.
 
 ### B8. Claude (optional)
 Add `https://<your origin>/mcp` as a custom connector in Claude (Settings → Connectors), or use [../claude-connector](../claude-connector) for a locked-down Claude Code workspace.
@@ -96,7 +96,7 @@ Full flow: [backend/CLAUDE-MCP-INTEGRATION.md](../backend/CLAUDE-MCP-INTEGRATION
 |---|---|
 | `backend\config.json still holds placeholders` | Do B1–B2. |
 | Server exits at start with a DPAPI or "secret" error | B3 was not run by this Windows user on this computer. |
-| App says "This build has no backend address" | Built without `-Origin`; rebuild with `scripts\build-apk.ps1`. |
+| App says "This build has no backend address" | A release build made without `NEXUS_API_ORIGIN`; rebuild with `scripts\build-apk.ps1 -Origin …`. |
 | App says `NEXUS_API_ORIGIN must be an https address in a release build` | Release builds refuse `http`/localhost by design. |
 | Phone cannot sign in after restarting the tunnel | The tunnel address changed: repeat B4–B6 (rebuild and reinstall). |
 | `flutter` cannot write to `C:` (disk full) | Set `PUB_CACHE`, `TEMP`, `TMP`, `GRADLE_USER_HOME` to another drive before building. |

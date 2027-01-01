@@ -5,7 +5,7 @@
 //   - Consent: standing alone grants Claude nothing; T1/T2/T3 stay separate, ordered choices; Claude cannot approve with standing on.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { ROOT } from "../src/config.mjs";
 import { createSwitches } from "../src/switches.mjs";
@@ -155,14 +155,16 @@ test("a standing entry is not written unless the audit line is; the audit names 
 
 test("the operator command needs the explicit flag, one workspace and nothing else", () => {
   // Run against a throwaway data folder is not possible (admin.mjs uses data/), so only REFUSED forms are run here: they must not touch data/.
-  const before = readFileSync(`${ROOT}data/egress-switches.json`, "utf8");
+  // A clean checkout has no live switch file; then "untouched" means it still does not exist.
+  const live = () => (existsSync(`${ROOT}data/egress-switches.json`) ? readFileSync(`${ROOT}data/egress-switches.json`, "utf8") : null);
+  const before = live();
   const run = (...args) => spawnSync(process.execPath, ["--no-warnings", `${ROOT}src/admin.mjs`, "egress", ...args], { encoding: "utf8" });
   for (const args of [["org-enable-standing"], ["org-enable-standing", "org_x"], ["org-enable-standing", "org_x", "--yes"], ["org-enable-standing", "org_x", "--i-understand-no-expiry", "extra"], ["org-enable-standing", "--i-understand-no-expiry"], ["org-enable-standing", "org_x", "30"]]) {
     const r = run(...args);
     assert.equal(r.status, 2, `refused: ${args.join(" ")}`);
     assert.match(r.stderr, /org-enable-standing <orgId> --i-understand-no-expiry/);
   }
-  assert.equal(readFileSync(`${ROOT}data/egress-switches.json`, "utf8"), before, "the live switch file was not touched");
+  assert.equal(live(), before, "the live switch file was not touched");
 });
 
 // ---- consent and approvals with standing authorization on ----

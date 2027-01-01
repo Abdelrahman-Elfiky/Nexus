@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { startDevMobile, assertIsolated, DEV } from "../src/dev-mobile-server.mjs";
 import { rpc, tool, sign } from "./helpers.mjs";
 import { ROOT } from "../src/config.mjs";
@@ -28,6 +28,7 @@ test("the data folder is isolated from the real data directory, and sharing is o
   assert.ok(dirSeen.toLowerCase().includes(".state"), dirSeen);
   assert.ok(!dirSeen.toLowerCase().startsWith(`${ROOT}data`.replaceAll("/", "\\").toLowerCase()));
   assert.equal(assertIsolated(s.dir), dirSeen);
+  mkdirSync(`${ROOT}data`, { recursive: true }); // a clean checkout has no data folder yet (it is git-ignored); the check resolves real paths
   assert.throws(() => assertIsolated(`${ROOT}data`), /outside \.state|overlaps/);
   assert.equal(s.consent.switches.on(DEV.org), true);
   assert.equal(s.consent.switches.on("org_somewhere_else"), false);
