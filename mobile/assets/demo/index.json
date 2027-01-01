@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "files": [
+    "demo-sales.json",
+    "demo-trends.json",
+    "demo-operations.json"
+  ]
+}

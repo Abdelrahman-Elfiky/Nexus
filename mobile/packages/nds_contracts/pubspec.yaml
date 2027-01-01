@@ -1,0 +1,6 @@
+name: nds_contracts
+description: The Nexus Dashboard Schema (NDS 2) validator, copied unchanged from the original Nexus project.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.6.0
