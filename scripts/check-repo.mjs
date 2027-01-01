@@ -36,6 +36,9 @@ const SECRET = [
 ];
 const SKIP_CONTENT = /\.(png|jpg|ico|jar|lock|svg)$|(^|\/)package-lock\.json$|pnpm-lock\.yaml$|^legacy\/hub-agent\/(packages|services)\/[^/]+\/test\//;
 // Test files deliberately contain fake secrets and example paths to prove redaction works; only real-looking shapes outside tests matter.
+const DENY = existsSync(join(dirname(fileURLToPath(import.meta.url)), ".private-denylist.txt"))
+  ? readFileSync(join(dirname(fileURLToPath(import.meta.url)), ".private-denylist.txt"), "utf8").split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+  : [];
 const isTest = (f) => /(^|\/)(test|spike)\//.test(f) || /_test\.dart$/.test(f) || /\.test\.(mjs|ts)$/.test(f);
 for (const f of files) {
   if (SKIP_CONTENT.test(f) || f === "scripts/check-repo.mjs") continue; // the checker names the patterns it searches for
@@ -48,7 +51,11 @@ for (const f of files) {
   if (text.includes("\u0000")) continue;
   if (!isTest(f)) for (const [re, what] of SECRET) if (re.test(text)) fail(`${what} pattern in ${f}`);
   if (!isTest(f) && !f.endsWith(".md") && /\b[C-Z]:[\\/](nexus|Nexus|Users\/|Users\\)/.test(text)) fail(`machine-specific path in ${f}`);
-  if (/your-node|your-tailnet|example-org|<phone-serial>/.test(text)) fail(`personal identifier in ${f}`);
+  // Generic: a real Tailscale name (anything under .ts.net except the documented placeholder), a quick-tunnel name, a personal Windows profile path.
+  for (const m of text.matchAll(/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net/gi)) if (!/^your-node\.your-tailnet\.ts\.net$/i.test(m[0]) && !/example/i.test(m[0])) fail(`real tailnet host in ${f}`);
+  if (!isTest(f) && /C:\\Users\\(?!Public|Default|\w*example|<)[A-Za-z0-9._-]+\\/.test(text) && !f.endsWith(".md")) fail(`personal profile path in ${f}`);
+  // Optional, local only: scripts/.private-denylist.txt (git-ignored) holds one personal identifier per line (host names, serials, company domains).
+  for (const term of DENY) if (text.includes(term)) fail(`private identifier from scripts/.private-denylist.txt in ${f}`);
 }
 
 // 4. The shipped backend config must be placeholders, never a real instance.
