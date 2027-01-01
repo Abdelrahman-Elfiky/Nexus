@@ -56,7 +56,7 @@ test("REAL: a second supervisor does not start a second backend", async () => {
 
 test("REAL: a port taken by a foreign process is reported and never killed", async () => {
   const port = await freePort();
-  const foreign = createServer().listen(port, "127.0.0.1"); // accepts connections, never speaks HTTP
+  const foreign = createServer((s) => s.on("error", () => {})).listen(port, "127.0.0.1"); // accepts connections, never speaks HTTP; the probing supervisor may reset them, which must not fail the test
   const dir = mkdtempSync(`${tmpdir()}/nx-sup-`), log = `${dir}/b.log`;
   const sup = spawn(process.execPath, [`${ROOT}scripts/nexus-supervisor.mjs`], { env: { ...process.env, NEXUS_SUP_PORT: String(port), NEXUS_SUP_LOG: log, NEXUS_SUP_STATE: `${dir}/state`, NEXUS_SUP_CMD: `${ROOT}test/fixtures/fake-backend.mjs`, NEXUS_SUP_ORIGIN: origin, NEXUS_SUP_NOFUNNEL: "1", NEXUS_SUP_TICK_MS: "400" }, stdio: "ignore" });
   try {
