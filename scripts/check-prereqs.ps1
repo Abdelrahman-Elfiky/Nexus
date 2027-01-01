@@ -22,9 +22,10 @@ Report 'git' ([bool](First 'git')) $(if (First 'git') { (& git --version) } else
 if (-not $SkipMobile) {
   $fl = First 'flutter'
   Report 'Flutter' ([bool]$fl) $(if ($fl) { ((& flutter --version 2>$null | Select-Object -First 1) -join ' ') } else { 'not found on PATH. Need Flutter 3.50.x (Dart 3.14): https://docs.flutter.dev/get-started/install/windows/mobile' })
-  $java = First 'java'
-  $jv = if ($java) { (& java -version 2>&1 | Select-Object -First 1) } else { $null }
-  Report 'JDK 17' ([bool]($jv -and "$jv" -match '"17\.')) $(if ($jv) { "$jv (need 17)" } else { 'not found. Install a JDK 17 and set JAVA_HOME' })
+  # Gradle uses JAVA_HOME first, so check that one (an old `java` earlier on PATH does not matter when JAVA_HOME is right).
+  $java = if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) { Join-Path $env:JAVA_HOME 'bin\java.exe' } else { First 'java' }
+  $jv = if ($java) { (& $java -version 2>&1 | Select-Object -First 1) } else { $null }
+  Report 'JDK 17' ([bool]($jv -and "$jv" -match '"17\.')) $(if ($jv) { "$jv (need 17; found via $(if ($env:JAVA_HOME) { 'JAVA_HOME' } else { 'PATH' }))" } else { 'not found. Install a JDK 17 and set JAVA_HOME' })
   $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
   Report 'Android SDK' (Test-Path (Join-Path $sdk 'platforms')) "$sdk (set ANDROID_HOME if it lives elsewhere; run 'flutter doctor --android-licenses' once)"
   Report 'adb' ([bool]((First 'adb') -or (Test-Path (Join-Path $sdk 'platform-tools\adb.exe')))) 'needed only to install the APK from this computer' $false
