@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nexus_mobile/app/app.dart';
 import 'package:nexus_mobile/features/activity/domain/activity.dart';
 import 'package:nexus_mobile/features/dashboards/data/backend_dashboard_repository.dart';
-import 'package:nexus_mobile/features/dashboards/data/demo_dashboard_repository.dart';
 import 'package:nexus_mobile/features/dashboards/data/switching_dashboard_repository.dart';
 import 'package:nexus_mobile/features/devmcp/application/dev_chat_controller.dart';
 import 'package:nexus_mobile/features/devmcp/application/dev_session_controller.dart';
