@@ -1,6 +1,8 @@
 // The repair for M7: decisions made again under the lock, crashes, Windows rename refusals and failing closed.
 // Every other writer here is a real, separate Node.js process. Synthetic data only; no network beyond this computer.
 import assert from "node:assert/strict";
+// These test the JSON file itself (damaged text, temp-file rename, file-level races). Under NEXUS_STORE_FORCE=sqlite there is no such file; test/store-sqlite.test.mjs holds the equivalent SQLite tests.
+const JSON_ONLY = process.env.NEXUS_STORE_FORCE === "sqlite" ? "JSON-file mechanics; SQLite equivalents are in store-sqlite.test.mjs" : false;
 import { spawn } from "node:child_process";
 import { cpSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { after, afterEach, before, test } from "node:test";
@@ -99,15 +101,15 @@ test("a first visit is not recorded for someone disconnected while it waited", a
   restore();
 });
 
-test("an expired session, a silent membership service and a busy or damaged store all refuse the write", async () => {
+test("an expired session, a silent membership service and a busy or damaged store all refuse the write", { skip: JSON_ONLY }, async () => {
   const { dir, s: store } = synthetic();
   const principal = { userId: "synthetic-user", orgId: "synthetic-org", clientId: "client_test", scopes: [] };
   let wrote = 0;
   const run = (extra = {}, target = store) => createCommit({ store: target, isMember: async () => true, principal, epoch: "", ...extra })(() => ({ ok: true }), () => { wrote++; return { ok: true }; });
   assert.equal((await run()).ok, true);
   assert.equal((await run({ expiresAt: Math.floor(Date.now() / 1000) - 1 })).reason, "forbidden");
-  assert.equal((await run({ isMember: () => new Promise(() => {}), membershipTimeoutMs: 100 })).reason, "store_unavailable");
-  assert.equal((await run({ isMember: async () => { throw new Error("down"); } })).reason, "forbidden");
+  assert.equal((await run({ isMember: () => new Promise(() => {}), membershipTimeoutMs: 100 })).reason, "temporarily_unavailable");
+  assert.equal((await run({ isMember: async () => { throw new Error("down"); } })).reason, "temporarily_unavailable");
 
   const holder = start(["hold", dir]);
   await appears(`${dir}/entered`, holder);
@@ -155,7 +157,7 @@ test("crash: a process killed while holding the lock leaves the store as it was 
   assert.equal(store.isRevoked("synthetic-user", "client_test"), true);
 });
 
-test("crash: a process killed between writing its temporary file and renaming it changes nothing", async () => {
+test("crash: a process killed between writing its temporary file and renaming it changes nothing", { skip: JSON_ONLY }, async () => {
   const { dir, s: store } = synthetic(), was = bytes(store.path);
   const holder = start(["die-mid-replace", dir]);
   await appears(`${dir}/entered`, holder);
@@ -200,7 +202,7 @@ function holdOpen(path, ms) {
   const closed = new Promise((r) => p.on("close", r));
   return { open: new Promise((resolve, reject) => { p.stdout.once("data", resolve); p.once("error", reject); }), closed };
 }
-test("windows: a write waits out another program that has the store open, and fails cleanly if it stays open", { skip: process.platform !== "win32" }, async () => {
+test("windows: a write waits out another program that has the store open, and fails cleanly if it stays open", { skip: process.platform !== "win32" ? "windows only" : JSON_ONLY }, async () => {
   const { dir, s: store } = synthetic();
   const brief = holdOpen(store.path, 700);
   await brief.open;
@@ -265,7 +267,7 @@ test("two processes appending to one conversation keep every message", async () 
 });
 
 // ---- the real operator command --------------------------------------------------------------------------------------------
-test("admin.mjs waits for the lock, says when a change was applied, and never writes over a damaged store", async () => {
+test("admin.mjs waits for the lock, says when a change was applied, and never writes over a damaged store", { skip: JSON_ONLY }, async () => {
   const dir = folder();
   cpSync(`${ROOT}src`, `${dir}/src`, { recursive: true });
   cpSync(`${ROOT}vendor`, `${dir}/vendor`, { recursive: true, filter: (p) => !p.includes("clerk-js") });

@@ -1,4 +1,4 @@
-Copied from D:/Nexus by scripts/sync-vendor.mjs. Do not edit here.
+Copied from legacy/hub-agent by scripts/sync-vendor.mjs. Do not edit here.
 packages/protocol-ts/dist/contracts/documents.js
 packages/protocol-ts/dist/contracts/schema.js
 protocol/contracts/v1/dashboard.schema.json

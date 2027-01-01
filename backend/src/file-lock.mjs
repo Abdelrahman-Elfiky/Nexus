@@ -13,6 +13,11 @@ import { DatabaseSync } from "node:sqlite";
 export class LockError extends Error { constructor(code) { super(code); this.name = "LockError"; this.code = code; } }
 
 export const LOCK_TIMEOUT_MS = 5000;
+// How long an ASYNCHRONOUS writer (a request waiting its turn behind other requests in this process) may queue for the lock. Waiting here does not block
+// the event loop, and every turn costs a durable write (an fsync, ~40 ms on this disk and several times that under load), so a burst of simultaneous
+// writers needs a longer bound than the 5 s a blocking caller gets. Still bounded and still fail-closed (lock_timeout -> "store_unavailable, try again");
+// it stays below the 30 s request timeout.
+export const QUEUE_TIMEOUT_MS = 20000;
 // After an asynchronous holder lets go, this process waits this long before taking the same lock again, so that another process
 // (the operator disconnecting someone) is not starved by a stream of requests.
 const YIELD_MS = 25;

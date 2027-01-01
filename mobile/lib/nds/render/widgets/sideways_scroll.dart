@@ -59,8 +59,11 @@ class _SidewaysScrollState extends State<SidewaysScroll> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Stack(children: [
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Stack(
+        children: [
           NotificationListener<ScrollMetricsNotification>(
             onNotification: (n) => _measure(n.metrics),
             child: NotificationListener<ScrollUpdateNotification>(
@@ -80,11 +83,13 @@ class _SidewaysScrollState extends State<SidewaysScroll> {
           ),
           if (_before) _fade(context, right: false),
           if (_more) _fade(context, right: true),
-        ]),
-        if (_scrollable)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.xs),
-            child: Text('Swipe sideways to see all columns', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.of(context).muted)),
-          ),
-      ]);
+        ],
+      ),
+      if (_scrollable)
+        Padding(
+          padding: const EdgeInsets.only(top: Space.xs),
+          child: Text('Swipe sideways to see all columns', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Palette.of(context).muted)),
+        ),
+    ],
+  );
 }

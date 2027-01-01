@@ -8,6 +8,28 @@ const claims = (token) => {
   return part ? JSON.parse(Buffer.from(part, "base64url").toString("utf8")) : undefined;
 };
 
+// A failure to REACH Clerk (network down, DNS, timeout, its key set not loadable) says nothing about the token: it must never become "invalid token",
+// or the client throws its sign-in away over an outage. Anything else that throws (a malformed token) is still a refusal.
+const NET_CODES = new Set(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"]);
+export function isReachabilityError(e) {
+  for (let x = e, i = 0; x && i < 5; x = x.cause, i++) {
+    if (NET_CODES.has(x.code) || x.name === "TimeoutError" || x.name === "AbortError" || x.name === "FetchError") return true;
+    if (/fetch failed|network|socket hang up|timed? ?out/i.test(String(x.message ?? "")) && x.name !== "TokenVerificationError") return true;
+  }
+  return false;
+}
+// The Clerk SDK reports "cannot load the key set" and "bad signature" with the SAME reason. For a token that otherwise looks like ours (right issuer, audience,
+// not expired) we therefore ask the issuer directly whether it can be reached; if it cannot, the honest answer is "try again", not "sign in again".
+let probeAt = 0, probeOk = true;
+async function issuerReachable(issuer) {
+  if (Date.now() - probeAt < 3000) return probeOk;
+  try { const r = await globalThis.fetch(`${issuer}/.well-known/jwks.json`, { signal: AbortSignal.timeout(4000) }); probeOk = r.status < 500; }
+  catch { probeOk = false; }
+  probeAt = Date.now();
+  return probeOk;
+}
+const unavailable = () => ({ ok: false, reason: "verification service unavailable", unavailable: true });
+
 /** `jwtKey` is used by the offline tests only; the real server lets the SDK fetch Clerk's keys. */
 export function createVerifier({ secretKey, publishableKey, issuer, resource, jwtKey = undefined }) {
   const clerk = createClerkClient({ secretKey, publishableKey, telemetry: { disabled: true } });
@@ -20,10 +42,19 @@ export function createVerifier({ secretKey, publishableKey, issuer, resource, jw
     try {
       state = await clerk.authenticateRequest(new Request(resource, { headers: { authorization } }),
         { acceptsToken: "oauth_token", audience: resource, ...(jwtKey ? { jwtKey } : {}) });
-      if (!state.isAuthenticated) return fail(String(state.reason ?? "rejected by Clerk SDK"));
+      if (!state.isAuthenticated) {
+        // The SDK reports every failure alike. The token is refused either way; this only picks the most useful WORD for the log and the challenge,
+        // reading the claims unverified (never trusted for anything but the wording).
+        const u = claims(token);
+        if (u && typeof u.exp === "number" && u.exp * 1000 < Date.now()) return fail("token expired");
+        if (u && ![u.aud].flat().includes(resource)) return fail("wrong audience");
+        if (state.reason === "jwk-remote-failed-to-load") return unavailable();
+        if (!jwtKey && u && u.iss === issuer && [u.aud].flat().includes(resource) && !(await issuerReachable(issuer))) return unavailable();
+        return fail(String(state.reason ?? "rejected by Clerk SDK"));
+      }
       payload = claims(token);
-    } catch {
-      return fail("verification error");
+    } catch (e) {
+      return isReachabilityError(e) ? unavailable() : fail("verification error");
     }
     // The SDK does not check the issuer, and opaque tokens carry no readable claims: both fail closed here.
     if (!payload) return fail("opaque token: issuer and audience cannot be checked");
@@ -34,7 +65,7 @@ export function createVerifier({ secretKey, publishableKey, issuer, resource, jw
     const scopes = Array.isArray(auth.scopes) ? auth.scopes : String(payload.scope ?? "").split(" ").filter(Boolean);
     const userId = auth.userId ?? payload.sub;
     if (typeof userId !== "string") return fail("no user");
-    return { ok: true, principal: { userId, clientId: auth.clientId ?? payload.client_id ?? "unknown", scopes, orgId: auth.orgId ?? payload.org_id ?? null }, expiresAt: payload.exp };
+    return { ok: true, principal: { userId, clientId: auth.clientId ?? payload.client_id ?? "unknown", scopes, orgId: auth.orgId ?? payload.org_id ?? null }, expiresAt: payload.exp, jti: typeof payload.jti === "string" ? payload.jti : undefined };
   };
 }
 

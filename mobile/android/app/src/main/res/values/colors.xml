@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nexus brand: launcher icon background and the splash background (light). -->
+    <color name="ic_launcher_background">#4338CA</color>
+    <color name="splash_bg">#F6F7F9</color>
+</resources>

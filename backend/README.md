@@ -31,7 +31,7 @@ Steps 1 to 4 and the tests were run from a fresh clone on Windows with Node 22.1
 | Optional: check the archive against npm's signature | `node scripts/verify-pack.mjs` | **yes** (`--offline`: pinned checksum only, no network) |
 
 - **Committed Nexus files:** the backend cannot start without them. Where they came from, their licence, and why
-  their source revision is unknown (`D:\Nexus` had no commits) are in `vendor/PROVENANCE.md`.
+  their source revision is unknown (`legacy\hub-agent` had no commits) are in `vendor/PROVENANCE.md`.
 - **Clerk:** `@clerk/clerk-js` 6.50.5 is deliberately not in Git or `package.json`. The script downloads that exact
   version, refuses anything that does not match the SHA-512 pinned in `scripts/clerk-pin.mjs`, and only then unpacks
   it into `vendor/clerk-js-6.50.5/`. It exits with a non-zero code on failure and will not overwrite differing files
@@ -60,7 +60,7 @@ used.
 
 Run offline checks: `npm test` · `node test/claude-handshake.mjs` · `node test/dryrun/dryrun.mjs`
 Type check (uses the compiler already in the Nexus project, read-only):
-`node D:\Nexus\node_modules\typescript\bin\tsc -p D:\nexus-poc\tsconfig.json`
+`node legacy\hub-agent\node_modules\typescript\bin\tsc -p backend\tsconfig.json`
 
 Preflight (public data only): `node src/preflight.mjs`
 

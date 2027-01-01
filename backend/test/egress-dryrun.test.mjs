@@ -19,7 +19,7 @@ const observer = createDryRunObserver({
   consentFor: (id) => (mode === "allow" ? { ...id, tier: "T1", policyVersion: POLICY_VERSION } : null),
 });
 let on, off, alice, bob, badFn = () => {}, bad;
-const MCP_NAMES = ["destination_list", "nexus_status"];
+const MCP_NAMES = ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"];
 const NAMES = ["create_dashboard", "destination_list", "destination_open", "get_dashboard", "list_dashboards", "navigate_back", "nexus_status", "schema_get", "source_describe", "source_list", "source_query", "update_dashboard", "whoami", "workspace_create", "workspace_get", "workspace_home", "workspace_list", "workspace_update"];
 before(async () => {
   on = await start(18931, { chat: { egressDryRun: observer } });

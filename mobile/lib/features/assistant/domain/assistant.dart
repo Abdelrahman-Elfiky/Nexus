@@ -16,5 +16,6 @@ class DisabledAssistant implements AssistantGateway {
   bool get available => false;
 
   @override
-  String get unavailableReason => 'The assistant is not connected. Nothing you see here is sent to Claude or any other service.';
+  String get unavailableReason =>
+      'There is no chat in this app. You ask Claude (in Claude Desktop, connected under Account > Claude connection) to propose dashboards, and they appear here for your approval. Nothing you see in this app is sent to Claude.';
 }

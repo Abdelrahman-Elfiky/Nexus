@@ -2,7 +2,7 @@
 
 `scripts/test-launcher.mjs` runs the real Nexus server with a **test-only** conversation provider. The provider is not Claude and not an AI: it understands only `list destinations`, `open <name>` and `status`, makes no network call, and labels everything `TEST PROVIDER — NOT CLAUDE`.
 
-Start (PowerShell, from `D:\nexus-poc`, with no AI-provider credential variable set):
+Start (PowerShell, from `backend`, with no AI-provider credential variable set):
 
     $env:NEXUS_TEST_LAUNCHER = "1"; node scripts\test-launcher.mjs
 

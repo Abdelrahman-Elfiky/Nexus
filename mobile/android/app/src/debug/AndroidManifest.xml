@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug only: cleartext HTTP to localhost (the USB development tunnel), nowhere else. Release builds have no such file. -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>

@@ -17,14 +17,14 @@ If anything asks for payment or a plan upgrade, or a setting is missing or refus
    default scopes for dynamic clients include the four scopes in step 5.
 
 ## Part B: public values, then preflight (no secret yet)
-8. Put the **publishable** key (`pk_test_...`) and the script's **client ID** into `D:\nexus-poc\config.json`.
+8. Put the **publishable** key (`pk_test_...`) and the script's **client ID** into `backend\config.json`.
 9. Run, and tell Claude it is done:
 ```powershell
-node D:\nexus-poc\src\preflight.mjs
+node backend\src\preflight.mjs
 ```
 
 ## Part C: only after the preflight is reviewed
 10. Store the secret key at the hidden prompt, then clear your clipboard and clipboard history:
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File D:\nexus-poc\scripts\set-secret.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File backend\scripts\set-secret.ps1
 ```

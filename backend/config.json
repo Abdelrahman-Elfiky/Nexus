@@ -1,5 +1,13 @@
 {
   "publishableKey": "pk_test_ZXhhbXBsZS1hcHAtMDAwMC5jbGVyay5hY2NvdW50cy5kZXYk",
   "scriptClientId": "REPLACE_WITH_YOUR_SCRIPT_OAUTH_CLIENT_ID",
-  "port": 8787
+  "port": 8787,
+  "mobile": {
+    "clientIds": ["REPLACE_WITH_YOUR_MOBILE_OAUTH_CLIENT_ID"],
+    "native": {
+      "audience": "nexus-mobile-native-v1",
+      "template": "nexus-mobile"
+    }
+  },
+  "requestMembershipTimeoutMs": 8000
 }

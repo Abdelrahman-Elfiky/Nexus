@@ -25,8 +25,9 @@ test("MCP handshake and tool list", async () => {
   const init = await rpc(s.resource, alice, "initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "0" } });
   assert.equal(init.body.result.protocolVersion, "2025-11-25");
   const list = await rpc(s.resource, alice, "tools/list");
-  // MCP offers only the consented navigation-metadata tools. Document tools (all four writes included) do not exist over MCP.
-  assert.deepEqual(list.body.result.tools.map((t) => t.name).sort(), ["destination_list", "nexus_status"]);
+  // MCP offers the consented navigation-metadata tools, the static schema and the pending-only proposal. The four document writes and every
+  // approving action do not exist over MCP.
+  assert.deepEqual(list.body.result.tools.map((t) => t.name).sort(), ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"]);
 });
 test("create, update and read back through the API and the file", async () => {
   const made = await tool(s.resource, alice, "create_dashboard", { definition: doc("Created") });
@@ -97,4 +98,11 @@ test("unknown tools, browsers and wrong Host are refused; logs hold no tokens", 
   const logs = s.logs.join("\n");
   assert.ok(logs.length > 0);
   assert.ok(!logs.includes(alice) && !logs.includes(bob) && !/eyJ/.test(logs) && !/sk_test_/.test(logs));
+});
+
+import { resourceUrl } from "../src/config.mjs";
+test("the public MCP resource must be a plain https origin on a public host; unset means local only", () => {
+  assert.equal(resourceUrl(8787, undefined), "http://localhost:8787/mcp");
+  assert.equal(resourceUrl(8787, "https://abc-def.trycloudflare.com"), "https://abc-def.trycloudflare.com/mcp");
+  for (const bad of ["http://abc.example.com", "https://localhost", "https://127.0.0.1", "https://abc.example.com/x", "https://u:p@abc.example.com", "https://abc.example.com/?q=1"]) assert.throws(() => resourceUrl(8787, bad), bad);
 });

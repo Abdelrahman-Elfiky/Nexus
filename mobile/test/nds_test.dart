@@ -35,18 +35,33 @@ void main() {
     final nds = reader();
 
     test('a document becomes typed widgets, controls and layouts', () {
-      final d = nds.readDashboard(jsonEncode(document(
-        controls: [
-          {'id': 'on', 'type': 'toggle', 'label': 'Active', 'default': true},
-        ],
-        data: {
-          'q': {'source': 'sales', 'dataset': 'data', 'select': ['region', 'n']},
-        },
-        widgets: [
-          {'id': 'c', 'type': 'chart', 'data': 'q', 'chart': 'area', 'x': 'region', 'y': ['n']},
-          {'id': 'f', 'type': 'filter', 'control': 'on'},
-        ],
-      )));
+      final d = nds.readDashboard(
+        jsonEncode(
+          document(
+            controls: [
+              {'id': 'on', 'type': 'toggle', 'label': 'Active', 'default': true},
+            ],
+            data: {
+              'q': {
+                'source': 'sales',
+                'dataset': 'data',
+                'select': ['region', 'n'],
+              },
+            },
+            widgets: [
+              {
+                'id': 'c',
+                'type': 'chart',
+                'data': 'q',
+                'chart': 'area',
+                'x': 'region',
+                'y': ['n'],
+              },
+              {'id': 'f', 'type': 'filter', 'control': 'on'},
+            ],
+          ),
+        ),
+      );
       expect(d.widgets[0], isA<ChartWidget>().having((c) => c.kind, 'kind', ChartKind.area));
       expect(d.widgets[1], isA<ControlWidget>());
       expect(d.control('on')!.defaultValue, 'true');
@@ -55,10 +70,16 @@ void main() {
     });
 
     test('a component from a newer schema is kept as unsupported', () {
-      final d = nds.readDashboard(jsonEncode(document(widgets: [
-        {'id': 'm', 'type': 'heatmap', 'cells': 4},
-        {'id': 'n', 'type': 'text', 'markdown': 'still here'},
-      ])));
+      final d = nds.readDashboard(
+        jsonEncode(
+          document(
+            widgets: [
+              {'id': 'm', 'type': 'heatmap', 'cells': 4},
+              {'id': 'n', 'type': 'text', 'markdown': 'still here'},
+            ],
+          ),
+        ),
+      );
       expect(d.widgets.first, isA<UnsupportedWidget>().having((w) => w.originalType, 'type', 'heatmap'));
       expect(d.widgets.last, isA<TextWidget>());
     });
@@ -68,8 +89,35 @@ void main() {
     test('invalid documents are refused', () {
       expect(() => nds.readDashboard('not json'), rejected('parse'));
       expect(() => nds.readDashboard(jsonEncode({...document(), 'script': 'x'})), rejected('schema'));
-      expect(() => nds.readDashboard(jsonEncode(document(widgets: [{'id': 'a', 'type': 'text', 'markdown': '<img src=x>'}]))), rejected('semantic'));
-      expect(() => nds.readDashboard(jsonEncode(document(widgets: [{'id': 'a', 'type': 'metric', 'data': 'missing', 'value': {'field': 'x'}}]))), rejected('semantic'));
+      expect(
+        () => nds.readDashboard(
+          jsonEncode(
+            document(
+              widgets: [
+                {'id': 'a', 'type': 'text', 'markdown': '<img src=x>'},
+              ],
+            ),
+          ),
+        ),
+        rejected('semantic'),
+      );
+      expect(
+        () => nds.readDashboard(
+          jsonEncode(
+            document(
+              widgets: [
+                {
+                  'id': 'a',
+                  'type': 'metric',
+                  'data': 'missing',
+                  'value': {'field': 'x'},
+                },
+              ],
+            ),
+          ),
+        ),
+        rejected('semantic'),
+      );
       expect(() => nds.readDashboard(jsonEncode({...document(), 'description': 'x' * 70000})), rejected('limits'));
     });
 
@@ -78,7 +126,12 @@ void main() {
         'controls': {'region': null, 'period': '7d'},
         'data': {
           'a': {'error': 'unknown_source'},
-          'b': {'rows': [{'n': 1}], 'truncated': true},
+          'b': {
+            'rows': [
+              {'n': 1},
+            ],
+            'truncated': true,
+          },
         },
       }, DateTime.utc(2026));
       expect(data.controls, {'period': '7d'});

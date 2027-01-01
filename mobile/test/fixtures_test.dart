@@ -45,7 +45,10 @@ void main() {
       var combos = <Map<String, String>>[{}];
       for (final c in d.controls) {
         final values = c.type == ControlType.dateRange ? periods : ['', ...c.options];
-        combos = [for (final a in combos) for (final v in values) {...a, c.id: v}];
+        combos = [
+          for (final a in combos)
+            for (final v in values) {...a, c.id: v},
+        ];
       }
       final bindings = d.widgets.whereType<DataWidget>().map((w) => w.data).toSet();
       for (final chosen in combos) {
@@ -73,11 +76,40 @@ void main() {
     expect(formatValue('2026-11-21T00:00:00.000Z'), '2026-11-21');
   });
 
-  test('release builds ask for no Android permission, and no code opens a connection', () {
+  test('the main manifest asks for no Android permission, and no code opens a connection except the backend client and the https-only sign-in client', () {
     expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), isNot(contains('uses-permission')));
-    final code = Directory('lib').listSync(recursive: true).whereType<File>().map((f) => f.readAsStringSync()).join();
-    for (final forbidden in ['dart:io', 'package:http', 'HttpClient', 'WebSocket', 'WebView', 'https://']) {
-      expect(code.contains(forbidden), isFalse, reason: forbidden);
+    expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), isNot(contains('networkSecurityConfig')));
+    expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), isNot(contains('usesCleartextTraffic')));
+    expect(Directory('android/app/src/main/res/xml').listSync().map((e) => e.path).where((p) => p.contains('network_security')), isEmpty);
+    // The only file that may open a connection is the development backend client. Everything else stays network-free.
+    const devClient = 'lib/features/devmcp/data/http_dev_backend.dart';
+    // R2 adds exactly one more: the sign-in client, which refuses every address that is not https.
+    const signInClient = 'lib/features/auth/data/oauth_http.dart';
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      final path = f.path.replaceAll('\\', '/');
+      final code = f.readAsStringSync();
+      for (final forbidden in ['dart:io', 'HttpClient']) {
+        expect(code.contains(forbidden), path.endsWith(devClient) || path.endsWith(signInClient) ? isTrue : isFalse, reason: '$forbidden in $path');
+      }
+      for (final forbidden in ['package:http', 'WebSocket', 'WebView', 'https://']) {
+        expect(code.contains(forbidden), isFalse, reason: '$forbidden in $path (forbidden everywhere, the development client included)');
+      }
     }
+    // It is constructed only in main.dart, and only from the validated build-time origin (release builds need a valid https one, see BackendConfig).
+    final users = Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.readAsStringSync().contains('HttpDevBackend(')).map((f) => f.path.replaceAll('\\', '/')).toList();
+    expect(users.where((p) => !p.endsWith(devClient)), ['lib/main.dart']);
+    // The sign-in client is likewise constructed only in main.dart, and its code refuses anything but https.
+    final oauthUsers = Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.readAsStringSync().contains('DartIoOAuthHttp(')).map((f) => f.path.replaceAll('\\', '/')).toList();
+    expect(oauthUsers.where((p) => !p.endsWith(signInClient)), ['lib/main.dart']);
+    expect(File(signInClient).readAsStringSync(), contains("uri.scheme != 'https'"));
+    final main = File('lib/main.dart').readAsStringSync();
+    expect(main, contains('BackendConfig.resolve(debug: kDebugMode, origin: apiOrigin)'));
+    expect(main, contains('HttpDevBackend(origin: backend.origin!)'));
+    expect(main, contains('devChat: !kDebugMode ? null'), reason: 'the scripted TEST chat stays debug-only');
+    expect(main, isNot(contains('HttpDevBackend()')), reason: 'no unconfigured construction');
+    // Cleartext is allowed only by a debug-source-set config, only for localhost.
+    final debugConfig = File('android/app/src/debug/res/xml/network_security_config.xml').readAsStringSync();
+    expect(RegExp('<domain [^>]*>([^<]*)</domain>').allMatches(debugConfig).map((m) => m.group(1)).toList(), ['localhost']);
+    expect(debugConfig, contains('<base-config cleartextTrafficPermitted="false"'));
   });
 }

@@ -12,7 +12,7 @@ The title is the task's name; the ID is a secondary reference. Full detail is in
 | Task title | Status | Depends on | Size | Date | Evidence | Ref |
 |---|---|---|---|---|---|---|
 | Save the Complete Project Roadmap and Security Findings | COMPLETE | None | Small | 2026-12-21 | CHANGELOG.md | NXM-001 |
-| Initialize Git and Establish a Safe Project Baseline | IN PROGRESS | “Save the Complete Project Roadmap and Security Findings” (NXM-001) | Small |  2026-12-21 | Mobile baseline only (D:\nexus-mobile); CURRENT-TASK.md | NXM-002 |
+| Initialize Git and Establish a Safe Project Baseline | IN PROGRESS | “Save the Complete Project Roadmap and Security Findings” (NXM-001) | Small |  2026-12-21 | Mobile baseline only (mobile); CURRENT-TASK.md | NXM-002 |
 | Establish a Safe Backend Project Baseline | NOT STARTED | “Save the Complete Project Roadmap and Security Findings” (NXM-001) | Small |  | Split from the NXM-002 roadmap task; not approved. Gate G0 for nexus-poc code stays closed until done | NXM-002b |
 | Select and Document the Backend Architecture | NOT STARTED | “Save the Complete Project Roadmap and Security Findings” (NXM-001) | Medium |  |  | NXM-003 |
 | Record the Backend Security Test Baseline | NOT STARTED | “Initialize Git and Establish a Safe Project Baseline” (NXM-002) | Small |  |  | NXM-004 |

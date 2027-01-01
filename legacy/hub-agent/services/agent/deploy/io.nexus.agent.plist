@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- macOS launchd LaunchAgent (runs as the logged-in USER, never a root LaunchDaemon).
+     Install: copy to ~/Library/LaunchAgents/ and `launchctl load -w ~/Library/LaunchAgents/io.nexus.agent.plist`.
+     STATUS: NOT TESTED — no Mac was available in Phase 3. Adjust the node / cli.js paths first. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.nexus.agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>/Users/YOU/nexus-agent/dist/cli.js</string>
+    <string>run</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardErrorPath</key><string>/Users/YOU/Library/Logs/nexus-agent.log</string>
+</dict>
+</plist>

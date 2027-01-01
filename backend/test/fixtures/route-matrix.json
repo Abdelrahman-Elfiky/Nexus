@@ -1,0 +1,3839 @@
+{
+ "note": "Pinned CURRENT behavior (M1). Any diff must be reviewed by the owner before M2 may change it.",
+ "credentials": [
+  "none",
+  "junk",
+  "session_editor",
+  "session_viewer",
+  "session_non_member",
+  "session_expired",
+  "session_wrong_azp",
+  "session_forged_key",
+  "oauth_valid",
+  "oauth_viewer",
+  "oauth_wrong_audience",
+  "oauth_expired",
+  "oauth_forged_key",
+  "oauth_wrong_issuer",
+  "oauth_no_read_scope",
+  "probe_oauth_claims_typ_jwt",
+  "probe_session_claims_typ_atjwt"
+ ],
+ "rows": [
+  {
+   "route": "GET / [origin:none]",
+   "results": {
+    "none": {
+     "status": 404
+    },
+    "junk": {
+     "status": 404
+    },
+    "session_editor": {
+     "status": 404
+    },
+    "session_viewer": {
+     "status": 404
+    },
+    "session_non_member": {
+     "status": 404
+    },
+    "session_expired": {
+     "status": 404
+    },
+    "session_wrong_azp": {
+     "status": 404
+    },
+    "session_forged_key": {
+     "status": 404
+    },
+    "oauth_valid": {
+     "status": 404
+    },
+    "oauth_viewer": {
+     "status": 404
+    },
+    "oauth_wrong_audience": {
+     "status": 404
+    },
+    "oauth_expired": {
+     "status": 404
+    },
+    "oauth_forged_key": {
+     "status": 404
+    },
+    "oauth_wrong_issuer": {
+     "status": 404
+    },
+    "oauth_no_read_scope": {
+     "status": 404
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 404
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 404
+    }
+   }
+  },
+  {
+   "route": "GET /missing-asset.js [origin:none]",
+   "results": {
+    "none": {
+     "status": 404
+    },
+    "junk": {
+     "status": 404
+    },
+    "session_editor": {
+     "status": 404
+    },
+    "session_viewer": {
+     "status": 404
+    },
+    "session_non_member": {
+     "status": 404
+    },
+    "session_expired": {
+     "status": 404
+    },
+    "session_wrong_azp": {
+     "status": 404
+    },
+    "session_forged_key": {
+     "status": 404
+    },
+    "oauth_valid": {
+     "status": 404
+    },
+    "oauth_viewer": {
+     "status": 404
+    },
+    "oauth_wrong_audience": {
+     "status": 404
+    },
+    "oauth_expired": {
+     "status": 404
+    },
+    "oauth_forged_key": {
+     "status": 404
+    },
+    "oauth_wrong_issuer": {
+     "status": 404
+    },
+    "oauth_no_read_scope": {
+     "status": 404
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 404
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 404
+    }
+   }
+  },
+  {
+   "route": "GET /view/not-a-ticket [origin:none]",
+   "results": {
+    "none": {
+     "status": 404
+    },
+    "junk": {
+     "status": 404
+    },
+    "session_editor": {
+     "status": 404
+    },
+    "session_viewer": {
+     "status": 404
+    },
+    "session_non_member": {
+     "status": 404
+    },
+    "session_expired": {
+     "status": 404
+    },
+    "session_wrong_azp": {
+     "status": 404
+    },
+    "session_forged_key": {
+     "status": 404
+    },
+    "oauth_valid": {
+     "status": 404
+    },
+    "oauth_viewer": {
+     "status": 404
+    },
+    "oauth_wrong_audience": {
+     "status": 404
+    },
+    "oauth_expired": {
+     "status": 404
+    },
+    "oauth_forged_key": {
+     "status": 404
+    },
+    "oauth_wrong_issuer": {
+     "status": 404
+    },
+    "oauth_no_read_scope": {
+     "status": 404
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 404
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 404
+    }
+   }
+  },
+  {
+   "route": "GET /.well-known/oauth-protected-resource [origin:none]",
+   "results": {
+    "none": {
+     "status": 200
+    },
+    "junk": {
+     "status": 200
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 200
+    },
+    "session_expired": {
+     "status": 200
+    },
+    "session_wrong_azp": {
+     "status": 200
+    },
+    "session_forged_key": {
+     "status": 200
+    },
+    "oauth_valid": {
+     "status": 200
+    },
+    "oauth_viewer": {
+     "status": 200
+    },
+    "oauth_wrong_audience": {
+     "status": 200
+    },
+    "oauth_expired": {
+     "status": 200
+    },
+    "oauth_forged_key": {
+     "status": 200
+    },
+    "oauth_wrong_issuer": {
+     "status": 200
+    },
+    "oauth_no_read_scope": {
+     "status": 200
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 200
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "route": "GET /.well-known/oauth-protected-resource/mcp [origin:none]",
+   "results": {
+    "none": {
+     "status": 200
+    },
+    "junk": {
+     "status": 200
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 200
+    },
+    "session_expired": {
+     "status": 200
+    },
+    "session_wrong_azp": {
+     "status": 200
+    },
+    "session_forged_key": {
+     "status": 200
+    },
+    "oauth_valid": {
+     "status": 200
+    },
+    "oauth_viewer": {
+     "status": 200
+    },
+    "oauth_wrong_audience": {
+     "status": 200
+    },
+    "oauth_expired": {
+     "status": 200
+    },
+    "oauth_forged_key": {
+     "status": 200
+    },
+    "oauth_wrong_issuer": {
+     "status": 200
+    },
+    "oauth_no_read_scope": {
+     "status": 200
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 200
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "route": "GET /other [origin:none]",
+   "results": {
+    "none": {
+     "status": 404
+    },
+    "junk": {
+     "status": 404
+    },
+    "session_editor": {
+     "status": 404
+    },
+    "session_viewer": {
+     "status": 404
+    },
+    "session_non_member": {
+     "status": 404
+    },
+    "session_expired": {
+     "status": 404
+    },
+    "session_wrong_azp": {
+     "status": 404
+    },
+    "session_forged_key": {
+     "status": 404
+    },
+    "oauth_valid": {
+     "status": 404
+    },
+    "oauth_viewer": {
+     "status": 404
+    },
+    "oauth_wrong_audience": {
+     "status": 404
+    },
+    "oauth_expired": {
+     "status": 404
+    },
+    "oauth_forged_key": {
+     "status": 404
+    },
+    "oauth_wrong_issuer": {
+     "status": 404
+    },
+    "oauth_no_read_scope": {
+     "status": 404
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 404
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 404
+    }
+   }
+  },
+  {
+   "route": "GET /mcp [origin:none]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_viewer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_non_member": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 405
+    },
+    "oauth_viewer": {
+     "status": 405
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 405
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /mcp [origin:none]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_viewer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_non_member": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 200,
+     "stream": true
+    },
+    "oauth_viewer": {
+     "status": 200,
+     "stream": true
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 200,
+     "stream": true
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "DELETE /mcp [origin:none]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_viewer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_non_member": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 405
+    },
+    "oauth_viewer": {
+     "status": 405
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 405
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/dashboards [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/dashboards/dashboard-a1 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/dashboards/dashboard-a1/data [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/workspaces [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/sources [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/dashboards [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 405
+    },
+    "session_viewer": {
+     "status": 405
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/nope [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/destinations [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/destinations [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 400,
+     "error": "invalid"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/destinations/dst_0000000000000000 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "DELETE /api/destinations/dst_0000000000000000 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/destinations/dst_0000000000000000/view [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/proposals [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/proposals/p_000000000000000000000000 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/proposals/p_000000000000000000000000/data [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/proposals/p_000000000000000000000000/approve [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/proposals/p_000000000000000000000000/reject [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/groups [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/groups [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 400,
+     "error": "invalid"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/conversations [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/conversations [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 201
+    },
+    "session_viewer": {
+     "status": 201
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/conversations/c_0000000000000000 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/conversations/c_0000000000000000/messages [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/conversations/c_0000000000000000/cancel [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/conversations/c_0000000000000000/events [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "DELETE /api/conversations/c_0000000000000000 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/conversations/c_0000000000000000/approvals [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/consent [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/consent/grant [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/consent/revoke [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "unknown_recipient"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "unknown_recipient"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/session/events?tab=tab_0000000000000000 [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 400,
+     "error": "invalid"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/session/state [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 400,
+     "error": "invalid"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/session/disconnect [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 400,
+     "error": "invalid"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/session/commands/cmd_0000000000000000/ack [origin:match]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 400,
+     "error": "invalid"
+    },
+    "session_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/dashboards [origin:none]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 200
+    },
+    "session_viewer": {
+     "status": 200
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "GET /api/dashboards [origin:evil]",
+   "results": {
+    "none": {
+     "status": 403
+    },
+    "junk": {
+     "status": 403
+    },
+    "session_editor": {
+     "status": 403
+    },
+    "session_viewer": {
+     "status": 403
+    },
+    "session_non_member": {
+     "status": 403
+    },
+    "session_expired": {
+     "status": 403
+    },
+    "session_wrong_azp": {
+     "status": 403
+    },
+    "session_forged_key": {
+     "status": 403
+    },
+    "oauth_valid": {
+     "status": 403
+    },
+    "oauth_viewer": {
+     "status": 403
+    },
+    "oauth_wrong_audience": {
+     "status": 403
+    },
+    "oauth_expired": {
+     "status": 403
+    },
+    "oauth_forged_key": {
+     "status": 403
+    },
+    "oauth_wrong_issuer": {
+     "status": 403
+    },
+    "oauth_no_read_scope": {
+     "status": 403
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 403
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 403
+    }
+   }
+  },
+  {
+   "route": "POST /api/consent/grant [origin:none]",
+   "results": {
+    "none": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "junk": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_editor": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_viewer": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "session_non_member": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "session_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_wrong_azp": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "session_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_valid": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_viewer": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "oauth_wrong_audience": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_expired": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_forged_key": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_wrong_issuer": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "oauth_no_read_scope": {
+     "status": 403,
+     "error": "forbidden"
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 401,
+     "error": "invalid_token",
+     "challenge": "invalid_token"
+    }
+   }
+  },
+  {
+   "route": "POST /api/consent/grant [origin:evil]",
+   "results": {
+    "none": {
+     "status": 403
+    },
+    "junk": {
+     "status": 403
+    },
+    "session_editor": {
+     "status": 403
+    },
+    "session_viewer": {
+     "status": 403
+    },
+    "session_non_member": {
+     "status": 403
+    },
+    "session_expired": {
+     "status": 403
+    },
+    "session_wrong_azp": {
+     "status": 403
+    },
+    "session_forged_key": {
+     "status": 403
+    },
+    "oauth_valid": {
+     "status": 403
+    },
+    "oauth_viewer": {
+     "status": 403
+    },
+    "oauth_wrong_audience": {
+     "status": 403
+    },
+    "oauth_expired": {
+     "status": 403
+    },
+    "oauth_forged_key": {
+     "status": 403
+    },
+    "oauth_wrong_issuer": {
+     "status": 403
+    },
+    "oauth_no_read_scope": {
+     "status": 403
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 403
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 403
+    }
+   }
+  },
+  {
+   "route": "GET /mcp [origin:evil]",
+   "results": {
+    "none": {
+     "status": 403
+    },
+    "junk": {
+     "status": 403
+    },
+    "session_editor": {
+     "status": 403
+    },
+    "session_viewer": {
+     "status": 403
+    },
+    "session_non_member": {
+     "status": 403
+    },
+    "session_expired": {
+     "status": 403
+    },
+    "session_wrong_azp": {
+     "status": 403
+    },
+    "session_forged_key": {
+     "status": 403
+    },
+    "oauth_valid": {
+     "status": 403
+    },
+    "oauth_viewer": {
+     "status": 403
+    },
+    "oauth_wrong_audience": {
+     "status": 403
+    },
+    "oauth_expired": {
+     "status": 403
+    },
+    "oauth_forged_key": {
+     "status": 403
+    },
+    "oauth_wrong_issuer": {
+     "status": 403
+    },
+    "oauth_no_read_scope": {
+     "status": 403
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 403
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 403
+    }
+   }
+  },
+  {
+   "route": "POST /mcp [origin:evil]",
+   "results": {
+    "none": {
+     "status": 403
+    },
+    "junk": {
+     "status": 403
+    },
+    "session_editor": {
+     "status": 403
+    },
+    "session_viewer": {
+     "status": 403
+    },
+    "session_non_member": {
+     "status": 403
+    },
+    "session_expired": {
+     "status": 403
+    },
+    "session_wrong_azp": {
+     "status": 403
+    },
+    "session_forged_key": {
+     "status": 403
+    },
+    "oauth_valid": {
+     "status": 403
+    },
+    "oauth_viewer": {
+     "status": 403
+    },
+    "oauth_wrong_audience": {
+     "status": 403
+    },
+    "oauth_expired": {
+     "status": 403
+    },
+    "oauth_forged_key": {
+     "status": 403
+    },
+    "oauth_wrong_issuer": {
+     "status": 403
+    },
+    "oauth_no_read_scope": {
+     "status": 403
+    },
+    "probe_oauth_claims_typ_jwt": {
+     "status": 403
+    },
+    "probe_session_claims_typ_atjwt": {
+     "status": 403
+    }
+   }
+  }
+ ]
+}

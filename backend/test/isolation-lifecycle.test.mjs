@@ -97,13 +97,25 @@ test("concurrent tenants: hundreds of interleaved API and MCP requests never cro
   }
 });
 
+// Up to 20 requests in flight at once, interleaved: A's reads, B's writes and everyone's reads of one record. (An unbounded burst of ~70 brand-new connections
+// made the loaded Windows loopback refuse some sockets at random: "fetch failed" from the client pool, never behavior under test.)
+const inFlight = async (thunks, limit = 20) => {
+  const out = new Array(thunks.length); let next = 0;
+  await Promise.all(Array.from({ length: limit }, async () => { while (next < thunks.length) { const i = next++; out[i] = await thunks[i](); } }));
+  return out;
+};
 test("concurrent writes by B while A reads, and many principals asking for one record", async () => {
-  const writes = Array.from({ length: 15 }, (_, i) => s.api(B, "POST", "/api/groups", { name: `B_PRIVATE_DATA ${i}` }));
-  const reads = Array.from({ length: 15 }, () => s.api(A, "GET", "/api/groups"));
-  const same = TENANTS.flatMap((t) => Array.from({ length: 10 }, async () => [t, await s.api(t, "GET", `/api/dashboards/${A.dash[0]}`)]));
-  for (const r of await Promise.all(reads)) assert.ok(!mentions(r.text, B));
-  for (const r of await Promise.all(writes)) assert.equal(r.status, 201);
-  for (const [t, r] of await Promise.all(same)) assert.equal(r.status, t === A ? 200 : 404);
+  const kinds = [];
+  const writes = Array.from({ length: 15 }, (_, i) => () => s.api(B, "POST", "/api/groups", { name: `B_PRIVATE_DATA ${i}` }));
+  const reads = Array.from({ length: 15 }, () => () => s.api(A, "GET", "/api/groups"));
+  const same = TENANTS.flatMap((t) => Array.from({ length: 10 }, () => async () => [t, await s.api(t, "GET", `/api/dashboards/${A.dash[0]}`)]));
+  const all = []; for (let i = 0; i < Math.max(writes.length, reads.length, same.length); i++) for (const [k, list] of [["w", writes], ["r", reads], ["s", same]]) if (list[i]) { all.push(list[i]); kinds.push(k); }
+  const results = await inFlight(all);
+  results.forEach((r, i) => {
+    if (kinds[i] === "r") assert.ok(!mentions(r.text, B));
+    else if (kinds[i] === "w") assert.equal(r.status, 201);
+  });
+  for (const [t, r] of results.filter((_, i) => kinds[i] === "s")) assert.equal(r.status, t === A ? 200 : 404);
   assert.equal(s.store.groups().filter((g) => g.ownerId === B.user && g.orgId === B.org).length, 15);
 });
 

@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -20,18 +20,29 @@ class FileBundle extends CachingAssetBundle {
 DemoDashboardRepository demoRepository() => DemoDashboardRepository(FileBundle());
 
 NdsReader reader() => NdsReader([
-      for (final n in ['dashboard', 'workspace', 'query']) jsonDecode(File('assets/contracts/$n.schema.json').readAsStringSync()) as Map<String, dynamic>,
-    ]);
+  for (final n in ['dashboard', 'workspace', 'query']) jsonDecode(File('assets/contracts/$n.schema.json').readAsStringSync()) as Map<String, dynamic>,
+]);
 
 /// A minimal valid NDS 2 document for tests.
 Map<String, dynamic> document({List<Map<String, dynamic>>? widgets, List<Map<String, dynamic>> controls = const [], Map<String, dynamic>? data, int nds = 2}) {
-  final list = widgets ?? [
-    {'id': 'note', 'type': 'text', 'markdown': 'Hello'},
-  ];
+  final list =
+      widgets ??
+      [
+        {'id': 'note', 'type': 'text', 'markdown': 'Hello'},
+      ];
   final rows = [
     for (final w in list) [w['id']],
   ];
-  return {'nds': nds, 'id': 'd1', 'revision': 1, 'title': 'Test board', 'data': data ?? {}, 'controls': controls, 'widgets': list, 'layout': {'wide': rows, 'compact': rows}};
+  return {
+    'nds': nds,
+    'id': 'd1',
+    'revision': 1,
+    'title': 'Test board',
+    'data': data ?? {},
+    'controls': controls,
+    'widgets': list,
+    'layout': {'wide': rows, 'compact': rows},
+  };
 }
 
 /// A repository whose behaviour a test sets.
@@ -62,4 +73,3 @@ class FakeRepository implements DashboardRepository {
     return DashboardData(controls: controls, results: results, generatedAt: DateTime.utc(2026, 11, 21));
   }
 }
-

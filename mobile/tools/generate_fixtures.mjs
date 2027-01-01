@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const backend = pathToFileURL(resolve(process.argv[2] ?? "D:/nexus-poc") + "/").href;
+const backend = pathToFileURL(resolve(process.argv[2] ?? fileURLToPath(new URL("../../backend", import.meta.url))) + "/").href;
 const { runDashboard } = await import(`${backend}src/data.mjs`);
 const { checkDashboard } = await import(`${backend}src/dashboards.mjs`);
 const { demoDashboard } = await import(`${backend}test/demo.mjs`);

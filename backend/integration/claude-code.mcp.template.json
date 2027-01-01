@@ -1,0 +1,9 @@
+{
+  "_comment": "TEMPLATE. Placeholders only. Replace <NEXUS_MCP_URL> with the address of YOUR Nexus server (for the local proof of concept: http://localhost:8787/mcp). No token, key, secret or header belongs in this file: Claude Code signs in through the OAuth flow Nexus announces and keeps its own tokens.",
+  "mcpServers": {
+    "nexus": {
+      "type": "http",
+      "url": "<NEXUS_MCP_URL>"
+    }
+  }
+}

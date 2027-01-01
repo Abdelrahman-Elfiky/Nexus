@@ -2,6 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { NEEDS } from "../src/authz.mjs";
+import { TOOL_REGISTRY } from "../src/tool-registry.mjs";
 import { POLICY_VERSION, TIERS, TOOLS, classify, decide, verifiedIdentity } from "../src/egress-policy.mjs";
 
 const WRITE = ["create_dashboard", "update_dashboard", "workspace_create", "workspace_update"];
@@ -68,10 +70,12 @@ test("tier restrictions: consent and ceiling must both reach the tool's tier; hi
   assert.equal(why({ policy: { ...policy, ceiling: "T9" } }), "policy_invalid");
   // Even with everything at T4, tools the MVP does not offer are denied.
   const top = { policy: { ...policy, ceiling: "T5" }, consent: { ...consent, tier: "T5" } };
-  for (const t of ["list_dashboards", "workspace_list", "source_list", "source_describe", "get_dashboard", "workspace_get", "source_query", "schema_get", "workspace_home", "navigate_back"])
+  for (const t of ["list_dashboards", "workspace_list", "source_list", "source_describe", "get_dashboard", "workspace_get", "source_query", "workspace_home", "navigate_back"])
     assert.equal(decide({ identity: id, tool: t, ...top }).reason, "not_offered_in_mvp", t);
   // The MVP set: status and navigation of destinations, and opening asks for explicit confirmation.
-  for (const t of ["nexus_status", "destination_list", "destination_open"]) assert.equal(decide({ identity: id, tool: t, policy, consent }).allow, true, t);
+  // R1 adds the static document schema and the pending-only dashboard proposal, both T1. Nothing above T1 (source names, definitions, values) is opened.
+  for (const t of ["nexus_status", "destination_list", "destination_open", "schema_get", "propose_dashboard"]) assert.equal(decide({ identity: id, tool: t, policy, consent }).allow, true, t);
+  assert.equal(decide({ identity: id, tool: "propose_dashboard", policy, consent }).confirm, false);
   assert.equal(decide({ identity: id, tool: "destination_open", policy, consent }).confirm, true);
   assert.equal(decide({ identity: id, tool: "destination_list", policy, consent }).confirm, false);
 });
@@ -119,7 +123,7 @@ test("fail closed: hostile or throwing inputs deny and never throw", () => {
 
 test("classification is complete: every tool Nexus registers is classified, and nothing else is", () => {
   const registered = [...readFileSync(new URL("../src/tools.mjs", import.meta.url), "utf8").matchAll(/^\s*tool\("([a-z_]+)"/gm)].map((m) => m[1]).sort();
-  assert.equal(registered.length, 18);
+  assert.equal(registered.length, 22);
   assert.deepEqual(Object.keys(TOOLS).sort(), registered);
   assert.deepEqual(TIERS, ["T0", "T1", "T2", "T3", "T4", "T5"]);
   assert.deepEqual([classify("get_dashboard").tier, classify("source_query").tier], ["T4", "T5"], "definitions and source data are separate categories");
@@ -134,7 +138,6 @@ test("the policy is pure, only the listed modules use it, and the four write han
   for (const f of readdirSync(dir, { recursive: true }).filter((x) => String(x).endsWith(".mjs") && !String(x).endsWith("egress-policy.mjs")))
     if (!["egress-dryrun.mjs", "log-safe.mjs", "consent.mjs"].includes(String(f))) assert.doesNotMatch(readFileSync(new URL(String(f), dir), "utf8"), /egress-policy/, `${f} must not import the policy (B-5.2.2: only the dry-run observer and log-safe do)`);
   const tools = readFileSync(new URL("tools.mjs", dir), "utf8");
-  const authz = readFileSync(new URL("authz.mjs", dir), "utf8");
-  for (const w of WRITE) { assert.match(tools, new RegExp(`tool\\("${w}"`)); assert.match(authz, new RegExp(`${w}: SCOPE_WRITE`)); }
-  assert.match(readFileSync(new URL("app.mjs", dir), "utf8"), /createMcpHandler\(\(\) => buildServer\(actor, store, hub, \{ external, commit \}\)\)/);
+  for (const w of WRITE) { assert.match(tools, new RegExp(`tool\\("${w}"`)); assert.equal(NEEDS[w], "nexus:dashboards.write"); assert.deepEqual(TOOL_REGISTRY.find((e) => e.name === w), { ...TOOL_REGISTRY.find((e) => e.name === w), access: "write", surfaces: [] }); } // was a text match on authz.mjs; NEEDS is now derived from the registry, so the same property is checked on the values
+  assert.match(readFileSync(new URL("app.mjs", dir), "utf8"), /createMcpHandler\(\(\) => buildServer\(actor, store, hub, \{ external, commit, fingerprint: workspaceFingerprint, publicOrigin: origin \}\)\)/);
 });

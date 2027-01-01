@@ -7,13 +7,12 @@ import { z } from "zod";
 import { NEEDS } from "./authz.mjs";
 import { SCOPE_READ, SCOPE_WRITE } from "./config.mjs";
 import { buildServer } from "./tools.mjs";
+import { TOOL_REGISTRY, chatToolsFrom } from "./tool-registry.mjs";
 
-// What a conversation may use. `whoami` (identity) and nothing outside this list is ever offered or run.
-const READ_TOOLS = ["destination_list", "nexus_status", "list_dashboards", "get_dashboard", "workspace_list", "workspace_get", "schema_get", "source_list", "source_describe", "source_query"];
-// Navigation only. create_dashboard, update_dashboard, workspace_create and workspace_update are deliberately NOT here: they change
-// stored documents, and a conversation has no server-enforced per-action approval yet. They stay MCP-only (OAuth write scope).
-const WRITE_TOOLS = ["destination_open", "workspace_home", "navigate_back"];
-export const CHAT_TOOLS = Object.freeze([...READ_TOOLS, ...WRITE_TOOLS]);
+// What a conversation may use: the registry's "chat" surface (tool-registry.mjs). `whoami` and every document-writing tool are on no
+// surface, so nothing outside this list is ever offered or run. Navigation tools are the ones that act (their outcome may be unknown).
+const WRITE_TOOLS = TOOL_REGISTRY.filter((e) => e.surfaces.includes("chat") && e.access !== "read").map((e) => e.name);
+export const CHAT_TOOLS = chatToolsFrom();
 // Outcomes that leave it unknown whether a write happened. They are reported as such and never retried by Nexus.
 const UNKNOWN_OUTCOME = new Set(["unconfirmed", "session_disconnected", "tab_deadline"]);
 

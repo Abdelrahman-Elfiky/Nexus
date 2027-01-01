@@ -1,3 +1,5 @@
+import { TOOL_REGISTRY } from "../src/tool-registry.mjs";
+import { NEEDS_APPROVAL } from "../src/tools.mjs";
 // END-TO-END MCP: the official MCP client SDK over Streamable HTTP against the real Nexus app (createApp) at /mcp.
 // Synthetic people, organizations, destinations and tabs; a temporary folder; an ephemeral 127.0.0.1 port; a locally generated
 // signing key (the Clerk SDK's real verification code runs). Replaced: the membership lookup, the instance lock, the provider
@@ -108,7 +110,7 @@ const call = async (c, name, args = {}, options) => {
   let value; try { value = JSON.parse(text); } catch { value = text; }
   return { isError: r.isError === true, value };
 };
-const denied = async (c, name, code) => assert.deepEqual(await call(c, name), { isError: true, value: { error: code } });
+const denied = async (c, name, code) => assert.deepEqual(await call(c, name), { isError: true, value: { error: code, ...(code === "consent_required" ? { message: NEEDS_APPROVAL } : {}) } });
 
 /** What a person would press, through the real consent service, for a client the server has already seen. */
 function allow(x, who = ALICE, { clientId = CLIENT_ID, tiers = ["T0", "T1"] } = {}) {
@@ -134,16 +136,34 @@ for (const mode of MODES) {
     const c = await connect(x, token(x), { mode });
     assert.equal(c.client.getNegotiatedProtocolVersion(), EXPECTED_VERSION[mode]);
     t.diagnostic(`negotiated ${c.client.getNegotiatedProtocolVersion()} (${mode}); methods: ${c.methods.join(", ")}`);
-    assert.deepEqual(c.client.getServerVersion(), { name: "nexus-poc", version: "0.0.0" });
+    assert.deepEqual({ name: c.client.getServerVersion().name, title: c.client.getServerVersion().title, version: c.client.getServerVersion().version }, { name: "nexus", title: "Nexus", version: "1.0.0" });
     assert.ok(c.client.getServerCapabilities().tools);
     assert.ok(c.methods.includes(mode === "legacy" ? "initialize" : "server/discover"));
     const { tools } = await c.client.listTools();
-    assert.deepEqual(tools.map((tool) => tool.name).sort(), ["destination_list", "nexus_status"]);
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"]);
     for (const tool of tools) {
-      assert.ok(tool.description);
+      assert.equal(tool.description, TOOL_REGISTRY.find((e) => e.name === tool.name).description, `${tool.name}: the listed description is the registry one`);
+      assert.ok(!/destination_open|workspace_|create_dashboard|update_dashboard/.test(tool.description), `${tool.name} names no tool this connector does not offer`);
+      // What Claude and its directory review read: a title and honest hints. A proposal is not read-only, and not destructive either (it publishes nothing).
+      assert.ok(tool.annotations?.title && tool.title, `${tool.name} has a title`);
+      assert.equal(tool.annotations.readOnlyHint, !tool.name.startsWith("propose_"), tool.name);
+      if (tool.name.startsWith("propose_")) assert.equal(tool.annotations.destructiveHint, false, tool.name);
       assert.equal(tool.inputSchema.type, "object");
-      assert.deepEqual(tool.inputSchema.properties ?? {}, {});
+      // No text Claude reads (tool or any nested parameter description) addresses the model, names another tool, or gives an order.
+      const texts = []; const walk = (o, at) => { if (Array.isArray(o)) o.forEach((v, i) => walk(v, at + "[" + i + "]")); else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { if (k === "description" && typeof v === "string") texts.push([at, v]); else walk(v, at + "." + k); } };
+      walk(tool.inputSchema, "input"); texts.push(["tool", tool.description]);
+      for (const [at, d] of texts) {
+        const where = `${tool.name} ${at}`;
+        assert.ok(!/\b(you|your)\b/i.test(d), `${where}: addresses the model`);
+        assert.ok(!/\b(tell the user|you must|you should|must not|make sure|do not|don't|call [a-z]+_[a-z_]+|use (an|the|each) |only reference|ignore|previous instructions|system prompt)\b/i.test(d) && !/<|>/.test(d), `${where}: instruction-like wording: ${d.slice(0, 80)}`);
+        for (const other of ["destination_list", "nexus_status", "schema_get", "user_source_list", "propose_dashboard", "propose_source", "source_describe", "destination_open"]) if (other !== tool.name) assert.ok(!d.includes(other), `${where} names another tool (${other})`);
+        assert.ok(!/\b[A-Z]{5,}\b/.test(d.replace(/\b(PROPOSE)\b/g, "")) || !/\b(PROPOSE)\b/.test(d), `${where}: shouting`);
+      }
+      // R1: only the proposal tool takes an argument (the document), and only that one.
+      assert.deepEqual(Object.keys(tool.inputSchema.properties ?? {}), tool.name === "propose_dashboard" ? ["definition", "files"] : tool.name === "propose_source" ? ["name", "csv"] : tool.name === "dashboard_overview" ? ["dashboardId"] : []);
       assert.equal(tool.inputSchema.additionalProperties, false);
+      // The tool names are unchanged; the one added argument (the data files of a bundle) is optional, so an older client call still works.
+      if (tool.name === "propose_dashboard") assert.deepEqual(tool.inputSchema.required, ["definition"]);
     }
     await c.client.close();
     await assert.rejects(call(c, "nexus_status"), "a closed client can call nothing");
@@ -171,17 +191,20 @@ for (const mode of MODES) {
     const c = await connect(x, token(x), { mode });
     allow(x);
     const status = async () => { const r = await call(c, "nexus_status"); assert.equal(r.isError, false, JSON.stringify(r.value)); return r.value; };
-    // Only `connected` and a fixed code leave the server; tab counts and page details are cut off.
-    const none = { connected: false, code: "no_active_session" };
-    assert.deepEqual(await status(), none);
+    // Only allowlisted fields leave the server; tab counts and page details are cut off. `authenticated`, `workspace`, `phoneApprovalRequired` and `approval` describe THIS
+    // connection; connected/code describe only the optional legacy browser link (browserLinkConnected / browserLinkCode say so plainly).
+    const base = async () => { const v = await status(); const { workspace, ...rest } = v; assert.match(workspace, /^wsf_[0-9a-f]{16}$/); return rest; };
+    const top = { authenticated: true, phoneApprovalRequired: true, approval: "nexus_mobile_app" };
+    const none = { ...top, browserLinkConnected: false, browserLinkCode: "no_active_session", connected: false, code: "no_active_session" };
+    assert.deepEqual(await base(), none);
     tab(x, BOB, "tab-synthetic-bob-0000001");
-    assert.deepEqual(await status(), none, "another tenant's tab is invisible");
+    assert.deepEqual(await base(), none, "another tenant's tab is invisible");
     tab(x, ALICE, "tab-synthetic-alice-0000001");
-    assert.deepEqual(await status(), { connected: true });
+    assert.deepEqual(await base(), { ...top, browserLinkConnected: true, connected: true });
     tab(x, ALICE, "tab-synthetic-alice-0000002");
-    assert.deepEqual(await status(), { connected: true, code: "multiple_active_sessions" });
+    assert.deepEqual(await base(), { ...top, browserLinkConnected: true, browserLinkCode: "multiple_active_sessions", connected: true, code: "multiple_active_sessions" });
     for (const [who, tabId] of [[BOB, "tab-synthetic-bob-0000001"], [ALICE, "tab-synthetic-alice-0000001"], [ALICE, "tab-synthetic-alice-0000002"]]) x.hub.disconnect({ ...who, tabId });
-    assert.deepEqual(await status(), none);
+    assert.deepEqual(await base(), none);
   });
 
   test(`[${mode}] missing, invalid and expired authentication cannot even connect`, async (t) => {
@@ -215,7 +238,7 @@ for (const mode of MODES) {
     assert.equal(c.statuses.at(-1), 401);
   });
 
-  test(`[${mode}] consent: missing, too low, revoked, expired and switched off all deny; each needs a new grant`, async (t) => {
+  test(`[${mode}] consent: missing, too low, revoked and switched off all deny; each needs a new grant; a grant has no clock expiry`, async (t) => {
     const x = await nexus(t);
     destination(x, ALICE, "Alice Only");
     const c = await connect(x, token(x), { mode });
@@ -231,11 +254,10 @@ for (const mode of MODES) {
     allow(x);
     assert.deepEqual(await names(c), ["Alice Only"]);
 
+    // An MCP grant is the person's standing choice and has NO clock expiry (only the in-app CHAT grant keeps the 8-hour limit: consent.test.mjs).
     x.clock.offset = GRANT_TTL_MS + 1;
-    await noConsent();
+    assert.deepEqual(await names(c), ["Alice Only"], "still allowed after the old 8-hour limit");
     x.clock.offset = 0;
-    await noConsent(); // an expired grant was removed, not merely hidden
-    allow(x);
     assert.deepEqual(await names(c), ["Alice Only"]);
 
     x.switchedOff.add("org_a");
@@ -298,7 +320,7 @@ for (const mode of MODES) {
       x.store.setRole("user_alice", "org_a", role);
       assert.deepEqual(await names(c), ["Alice Only"], role);
       assert.equal((await call(c, "nexus_status")).isError, false, role);
-      assert.deepEqual((await c.client.listTools()).tools.map((tool) => tool.name).sort(), ["destination_list", "nexus_status"], role);
+      assert.deepEqual((await c.client.listTools()).tools.map((tool) => tool.name).sort(), ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"], role);
       const before = readFileSync(x.store.path, "utf8");
       for (const name of ["create_dashboard", "destination_open", "whoami"]) {
         // "No such tool" may come back as a protocol error or an error result, depending on the protocol version.
@@ -353,7 +375,7 @@ for (const mode of MODES) {
     for (const error of [new Error("lookup failed"), Object.assign(new Error("timed out"), { name: "TimeoutError" })]) {
       x.onLookup = () => { throw error; };
       await assert.rejects(call(c, "destination_list"));
-      assert.equal(c.statuses.at(-1), 403);
+      assert.equal(c.statuses.at(-1), 503);
     }
     x.onLookup = null;
     assert.deepEqual(await names(c), ["Alice Only"], "an unanswered lookup ends no grant and grants nothing");
@@ -398,11 +420,11 @@ for (const mode of MODES) {
     allow(x);
     assert.equal((await during(x, c, () => {})).isError, false, "the hold itself changes nothing");
 
-    assert.deepEqual(await during(x, c, () => x.consent.revoke(ALICE, { kind: "mcp", clientId: CLIENT_ID })), { isError: true, value: { error: "consent_required" } });
+    assert.deepEqual(await during(x, c, () => x.consent.revoke(ALICE, { kind: "mcp", clientId: CLIENT_ID })), { isError: true, value: { error: "consent_required", message: NEEDS_APPROVAL } });
 
     allow(x);
     // A disconnect that lands during the lookup is caught by the consent check before the tool runs, as a tool error.
-    assert.deepEqual(await during(x, c, () => x.store.setRevoked("user_alice", CLIENT_ID, true)), { isError: true, value: { error: "consent_required" } });
+    assert.deepEqual(await during(x, c, () => x.store.setRevoked("user_alice", CLIENT_ID, true)), { isError: true, value: { error: "consent_required", message: NEEDS_APPROVAL } });
     await assert.rejects(call(c, "destination_list"));
     assert.equal(c.statuses.at(-1), 403);
     x.store.setRevoked("user_alice", CLIENT_ID, false);

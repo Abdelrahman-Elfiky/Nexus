@@ -122,21 +122,38 @@ void main() {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final dashboard = reader().readDashboard(jsonEncode(document(
-      data: {
-        'q': {'source': 's', 'dataset': 'data', 'select': columns},
-      },
-      widgets: [
-        {'id': 't', 'type': 'table', 'data': 'q', 'columns': columns},
-      ],
-    )));
+    final dashboard = reader().readDashboard(
+      jsonEncode(
+        document(
+          data: {
+            'q': {'source': 's', 'dataset': 'data', 'select': columns},
+          },
+          widgets: [
+            {'id': 't', 'type': 'table', 'data': 'q', 'columns': columns},
+          ],
+        ),
+      ),
+    );
     final rows = [
       {for (final c in columns) c: 'value of $c'},
     ];
-    await tester.pumpWidget(MaterialApp(
-      theme: nexusTheme(Brightness.dark),
-      home: Scaffold(body: DashboardView(dashboard: dashboard, data: DashboardData(controls: const {}, results: {'q': QueryResult(rows: rows)}, generatedAt: DateTime.utc(2026)), registry: defaultRegistry(), onControl: (_, _) {})),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: nexusTheme(Brightness.dark),
+        home: Scaffold(
+          body: DashboardView(
+            dashboard: dashboard,
+            data: DashboardData(
+              controls: const {},
+              results: {'q': QueryResult(rows: rows)},
+              generatedAt: DateTime.utc(2026),
+            ),
+            registry: defaultRegistry(),
+            onControl: (_, _) {},
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

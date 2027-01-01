@@ -63,7 +63,7 @@ test("end to end: text and tools through the real stack, tenant isolation, the T
   assert.equal(commands.length, 1); assert.equal(commands[0].destinationId, mine.id, "one navigation, to the bound tab");
   const sentBack = JSON.stringify(fake.requests.map((r) => r.body));
   assert.ok(sentBack.includes("Sales Board"), "the caller's own destination reached the provider"); assert.ok(!sentBack.includes("Bob Secret") && !sentBack.includes("bob.example.com"), "another organization's data never leaves the tenant");
-  assert.deepEqual(fake.requests[0].body.tools.map((t) => t.name).sort(), ["destination_list", "destination_open", "nexus_status"], "exactly the consented navigation tools are offered");
+  assert.deepEqual(fake.requests[0].body.tools.map((t) => t.name).sort(), ["destination_list", "destination_open", "nexus_status", "schema_get"], "exactly the consented tools are offered (R1: plus the static schema, which names no source or field)");
   for (const banned of ["create_dashboard", "update_dashboard", "workspace_create", "workspace_update", "whoami"]) assert.ok(!fake.requests[0].body.tools.some((t) => t.name === banned), banned);
   assert.ok(fake.requests[0].body.metadata.user_id.match(/^[0-9a-f]{32}$/) && !fake.requests[0].body.metadata.user_id.includes("alice"), "an opaque subject, not the user id");
   // second turn in the same conversation: earlier turns and tool outcomes are in the next request

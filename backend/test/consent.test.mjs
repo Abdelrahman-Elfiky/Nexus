@@ -55,7 +55,8 @@ test("grants: T0 and T1 are separate choices, T1 needs T0, T2 to T5 and unknown 
   assert.equal(s.give("T1").ok, true);
   const g = s.consent.chatTurn(ALICE);
   assert.equal(g.allows("destination_list"), true);
-  for (const t of ["list_dashboards", "get_dashboard", "source_query", "source_describe", "schema_get", "workspace_home", "create_dashboard", "whoami"]) assert.equal(g.allows(t), false, t);
+  for (const t of ["list_dashboards", "get_dashboard", "source_query", "source_describe", "workspace_home", "create_dashboard", "whoami"]) assert.equal(g.allows(t), false, t);
+  for (const t of ["schema_get", "propose_dashboard"]) assert.equal(g.allows(t), true, `${t}: R1 offers the static schema and the pending-only proposal at T1`);
   for (const clientId of ["unknown", "nexus-web", "never-seen", "", undefined]) {
     const actor = { ...CLIENT, clientId };
     s.consent.mcpGuard(clientId === "never-seen" ? CLIENT : actor);
@@ -369,9 +370,9 @@ test("a repeated tool call id never discloses a result after the permission for 
 test("MCP: the write tools and everything above navigation do not exist, directly or listed; consent is needed and is per client", async () => {
   const oauth = sign(s.resource);
   const names = async () => (await rpc(s.resource, oauth, "tools/list")).body.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(await names(), ["destination_list", "nexus_status"]);
+  assert.deepEqual(await names(), ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"], "R1: two read tools, the static schema and a proposal that only records a pending request; no tool approves");
   const stored = readFileSync(s.store.path, "utf8");
-  for (const name of ["create_dashboard", "update_dashboard", "workspace_create", "workspace_update", "get_dashboard", "list_dashboards", "source_query", "schema_get", "destination_open", "workspace_home", "whoami"]) {
+  for (const name of ["create_dashboard", "update_dashboard", "workspace_create", "workspace_update", "get_dashboard", "list_dashboards", "source_query", "approve_proposal", "reject_proposal", "destination_open", "workspace_home", "whoami"]) {
     const r = await rpc(s.resource, oauth, "tools/call", { name, arguments: { definition: {}, dashboardId: "d_x", sourceId: "sales", destinationId: "dst_x" } });
     assert.ok(r.body.error || r.body.result?.isError, name);
   }

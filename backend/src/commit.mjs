@@ -5,6 +5,10 @@ import { admit } from "./authz.mjs";
 
 export const MEMBERSHIP_TIMEOUT_MS = 3000;
 const refusal = (reason, message) => ({ ok: false, reason, path: "$", message });
+// A membership question that could not be ANSWERED (identity provider unreachable or too slow) is not an answer of "no": the change is not applied either way,
+// but the caller is told to try again. A confirmed non-member is still the plain refusal. Nothing is ever allowed on an unanswered question.
+const UNANSWERED = "membership could not be confirmed";
+const unavailable = () => refusal("temporarily_unavailable", "The identity provider could not be reached. Try again.");
 
 export const within = (promise, ms) => new Promise((resolve, reject) => {
   const timer = setTimeout(() => reject(Object.assign(new Error("membership check timed out"), { name: "MembershipTimeout" })), ms);
@@ -24,6 +28,7 @@ export function createCommit({ store, isMember, principal, epoch, expiresAt = un
         if (typeof expiresAt === "number" && expiresAt * 1000 <= Date.now()) return null;
         if (store.connectionEpoch(principal.userId, principal.clientId) !== epoch) return null;
         const a = await within(admit(principal, { store, isMember }), membershipTimeoutMs);
+        if (!a.ok && a.reason === UNANSWERED) throw Object.assign(new Error(UNANSWERED), { name: "MembershipTimeout" });
         return a.ok ? a.actor : null;
       }, (fresh) => {
         const gate = allow(fresh);
@@ -31,7 +36,7 @@ export function createCommit({ store, isMember, principal, epoch, expiresAt = un
       });
     } catch (e) {
       log("write_not_applied", { user: principal.userId, error: e?.code ?? e?.name });
-      return refusal("store_unavailable", "The change was not saved. Try again.");
+      return e?.name === "MembershipTimeout" ? unavailable() : refusal("store_unavailable", "The change was not saved. Try again.");
     }
   };
 }
@@ -71,7 +76,7 @@ export function createVerifiedCommit({ store, isMember, watch, principal, epoch,
         if (!unchanged()) return refusal("forbidden", "Not allowed.");
         const mark = watch.mark(principal.userId, principal.orgId);
         const a = await admit(principal, { store, isMember });
-        if (!a.ok) return refusal("forbidden", "Not allowed.");
+        if (!a.ok) return a.reason === UNANSWERED ? unavailable() : refusal("forbidden", "Not allowed.");
         const answered = now();
         let stale = false;
         const result = await store.authorized(async () => {

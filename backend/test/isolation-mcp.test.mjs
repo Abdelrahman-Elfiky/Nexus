@@ -12,11 +12,14 @@ after(() => s.close());
 const state = () => JSON.stringify(s.store.read());
 const clean = (r) => { const text = JSON.stringify([r.error, r.value]); for (const t of TENANTS) assert.ok(!mentions(text, t), `response mentions ${t.marker}`); };
 
-test("only the two navigation-metadata tools are listed, and no resources or prompts exist", async () => {
+test("only the two read tools, the static schema and the proposal tool are listed, and no resources or prompts exist", async () => {
   for (const t of [A, B, VIEWER]) {
     const r = await rpc(s.resource, s.oauth(t), "tools/list");
-    assert.deepEqual(r.body.result.tools.map((x) => x.name).sort(), ["destination_list", "nexus_status"]);
-    for (const method of ["resources/list", "prompts/list"]) assert.ok((await rpc(s.resource, s.oauth(t), method)).body.error, method);
+    assert.deepEqual(r.body.result.tools.map((x) => x.name).sort(), ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"]);
+    assert.ok((await rpc(s.resource, s.oauth(t), "prompts/list")).body.error, "no prompts");
+    // The one resource is the static Nexus panel: the same bytes for every customer, containing no customer data.
+    const list = await rpc(s.resource, s.oauth(t), "resources/list");
+    assert.deepEqual(list.body.result.resources.map((r) => [r.uri, r.mimeType]), [["ui://nexus/home", "text/html;profile=mcp-app"]]);
   }
 });
 

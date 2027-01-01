@@ -1,0 +1,9 @@
+packages:
+  - "packages/protocol-ts"
+  - "services/*"
+
+# Only fetch optional native binaries (esbuild, lightningcss, …) for the machine doing the install.
+supportedArchitectures:
+  os: [current]
+  cpu: [current]
+  libc: [current]

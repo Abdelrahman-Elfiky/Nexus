@@ -16,7 +16,7 @@
 //
 // Proposal only (see PHASE-B-DATA-PRIVACY-PLAN.md). Item-level allowance (a single destination) is not modelled here.
 
-export const POLICY_VERSION = 1;
+export const POLICY_VERSION = 3; // 2: T2 is grantable, for the MCP tool user_source_list only (names and columns of the person's own uploads)
 
 /** Capability tiers, lowest to highest. T0 = conversation only (no tools). */
 export const TIERS = Object.freeze(["T0", "T1", "T2", "T3", "T4", "T5"]);
@@ -35,7 +35,11 @@ export const TOOLS = Object.freeze({
   destination_open: entry("T1", "navigation-action", true, true),
   workspace_home: entry("T1", "navigation-action", false, true), // D5: not offered in the MVP
   navigate_back: entry("T1", "navigation-action", false, true), // D5: not offered in the MVP
-  schema_get: entry("T1", "static-schema", false), // D6: not offered in the MVP
+  schema_get: entry("T1", "static-schema", true), // R1: offered, static document format only (no source names or values)
+  propose_dashboard: entry("T1", "dashboard-proposal", true), // R1: records a pending proposal; a person approves it in Nexus
+  propose_source: entry("T3", "source-proposal", true), // T3 (policy 3): the assistant may SEND a data file to Nexus as a PENDING proposal. Nothing flows to it; the person approves in the app.
+  user_source_list: entry("T2", "source-metadata", true), // names, row counts and column names/types of the person's OWN uploads. Never values.
+  dashboard_overview: entry("T2", "metadata", true), // titles, ids, widget types and titles of the person's OWN dashboards and their pending proposals. Never values or chart data.
   list_dashboards: entry("T2", "metadata", false),
   workspace_list: entry("T2", "metadata", false),
   source_list: entry("T2", "metadata", false),

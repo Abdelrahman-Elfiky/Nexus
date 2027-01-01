@@ -1,6 +1,6 @@
 # Nexus: Master Engineering Roadmap (proposal, 2026-12-21)
 
-Status: PROPOSED. Nothing here is implemented or approved. **mob** = D:\nexus-mobile, **poc** = D:\nexus-poc, **orig** = D:\Nexus (read-only).
+Status: PROPOSED. Nothing here is implemented or approved. **mob** = mobile, **poc** = backend, **orig** = legacy\hub-agent (read-only).
 
 > **Status note, 2026-12-21 (added when this roadmap was saved; the statements below are kept as written at inspection time, about 12:00).**
 > - **Android debug build now succeeds.** .tmp\gradle.log ends "BUILD SUCCESSFUL" (12:17) and build\app\outputs\flutter-apk\app-debug.apk exists (158,029,047 bytes, 12:17). This supersedes "Android build fails" and "No APK exists". The build was run by another session, not by this task. The APK has not been installed or launched on a device or emulator, so “Make the Android Debug Build Work and Launch” (NXM-031) is not complete.

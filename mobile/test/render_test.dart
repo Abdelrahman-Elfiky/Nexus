@@ -10,14 +10,26 @@ import 'package:nexus_mobile/nds/render/widgets/builtin.dart';
 
 import 'support.dart';
 
-Future<void> show(WidgetTester tester, NdsDashboard dashboard, DashboardData data, {Size size = const Size(390, 6000), WidgetRegistry? registry, void Function(String, String?)? onControl, Brightness brightness = Brightness.light}) async {
+Future<void> show(
+  WidgetTester tester,
+  NdsDashboard dashboard,
+  DashboardData data, {
+  Size size = const Size(390, 6000),
+  WidgetRegistry? registry,
+  void Function(String, String?)? onControl,
+  Brightness brightness = Brightness.light,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    theme: nexusTheme(brightness),
-    home: Scaffold(body: DashboardView(dashboard: dashboard, data: data, registry: registry ?? defaultRegistry(), onControl: onControl ?? (_, _) {})),
-  ));
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: nexusTheme(brightness),
+      home: Scaffold(
+        body: DashboardView(dashboard: dashboard, data: data, registry: registry ?? defaultRegistry(), onControl: onControl ?? (_, _) {}),
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -45,18 +57,59 @@ void main() {
   }
 
   testWidgets('metric, progress, status and action show their values', (tester) async {
-    final d = reader().readDashboard(jsonEncode(document(
-      data: {
-        'q': {'source': 's', 'dataset': 'data', 'select': ['n', 'name', 'state']},
-      },
-      widgets: [
-        {'id': 'm', 'type': 'metric', 'data': 'q', 'value': {'field': 'n'}, 'format': 'integer'},
-        {'id': 'p', 'type': 'progress', 'data': 'q', 'value': {'field': 'n'}, 'max': 5000},
-        {'id': 's', 'type': 'status', 'data': 'q', 'field': 'state', 'okValues': ['ok']},
-        {'id': 'a', 'type': 'action', 'label': 'Restart', 'action': {'source': 's', 'id': 'restart'}},
-      ],
-    )));
-    await show(tester, d, results({'q': const QueryResult(rows: [{'n': 1234, 'name': 'api', 'state': 'down'}])}));
+    final d = reader().readDashboard(
+      jsonEncode(
+        document(
+          data: {
+            'q': {
+              'source': 's',
+              'dataset': 'data',
+              'select': ['n', 'name', 'state'],
+            },
+          },
+          widgets: [
+            {
+              'id': 'm',
+              'type': 'metric',
+              'data': 'q',
+              'value': {'field': 'n'},
+              'format': 'integer',
+            },
+            {
+              'id': 'p',
+              'type': 'progress',
+              'data': 'q',
+              'value': {'field': 'n'},
+              'max': 5000,
+            },
+            {
+              'id': 's',
+              'type': 'status',
+              'data': 'q',
+              'field': 'state',
+              'okValues': ['ok'],
+            },
+            {
+              'id': 'a',
+              'type': 'action',
+              'label': 'Restart',
+              'action': {'source': 's', 'id': 'restart'},
+            },
+          ],
+        ),
+      ),
+    );
+    await show(
+      tester,
+      d,
+      results({
+        'q': const QueryResult(
+          rows: [
+            {'n': 1234, 'name': 'api', 'state': 'down'},
+          ],
+        ),
+      }),
+    );
     expect(find.text('1,234'), findsOneWidget);
     expect(find.text('1,234 of 5,000'), findsOneWidget);
     expect(find.text('api down'), findsOneWidget);
@@ -65,17 +118,45 @@ void main() {
   });
 
   testWidgets('empty, failed, missing, truncated and unsupported components say so', (tester) async {
-    Map<String, dynamic> metric(String id, String data) => {'id': id, 'type': 'metric', 'data': data, 'value': {'field': 'n'}};
-    const binding = {'source': 's', 'dataset': 'data', 'select': ['n']};
-    final d = reader().readDashboard(jsonEncode(document(
-      data: {'empty': binding, 'failed': binding, 'gone': binding, 'cut': binding},
-      widgets: [metric('a', 'empty'), metric('b', 'failed'), metric('c', 'gone'), metric('d', 'cut'), {'id': 'e', 'type': 'hologram'}],
-    )));
-    await show(tester, d, results({
-      'empty': const QueryResult(),
-      'failed': const QueryResult(error: 'unknown_source'),
-      'cut': const QueryResult(rows: [{'n': 1}], truncated: true),
-    }));
+    Map<String, dynamic> metric(String id, String data) => {
+      'id': id,
+      'type': 'metric',
+      'data': data,
+      'value': {'field': 'n'},
+    };
+    const binding = {
+      'source': 's',
+      'dataset': 'data',
+      'select': ['n'],
+    };
+    final d = reader().readDashboard(
+      jsonEncode(
+        document(
+          data: {'empty': binding, 'failed': binding, 'gone': binding, 'cut': binding},
+          widgets: [
+            metric('a', 'empty'),
+            metric('b', 'failed'),
+            metric('c', 'gone'),
+            metric('d', 'cut'),
+            {'id': 'e', 'type': 'hologram'},
+          ],
+        ),
+      ),
+    );
+    await show(
+      tester,
+      d,
+      results({
+        'empty': const QueryResult(),
+        'failed': const QueryResult(error: 'unknown_source'),
+        'cut': const QueryResult(
+          rows: [
+            {'n': 1},
+          ],
+          truncated: true,
+        ),
+      }),
+    );
     expect(find.text('No data'), findsOneWidget);
     expect(find.text('Data unavailable (unknown_source)'), findsOneWidget);
     expect(find.text('Data unavailable (missing)'), findsOneWidget);
@@ -84,18 +165,51 @@ void main() {
   });
 
   testWidgets('controls report choices, and tapping a row cross-filters only to a real option', (tester) async {
-    final d = reader().readDashboard(jsonEncode(document(
-      controls: [{'id': 'region', 'type': 'select', 'label': 'Region', 'options': ['North', 'South']}],
-      data: {
-        'q': {'source': 's', 'dataset': 'data', 'select': ['region']},
-      },
-      widgets: [
-        {'id': 'f', 'type': 'filter', 'control': 'region'},
-        {'id': 'l', 'type': 'list', 'data': 'q', 'primary': 'region', 'onSelect': {'setControl': 'region'}},
-      ],
-    )));
+    final d = reader().readDashboard(
+      jsonEncode(
+        document(
+          controls: [
+            {
+              'id': 'region',
+              'type': 'select',
+              'label': 'Region',
+              'options': ['North', 'South'],
+            },
+          ],
+          data: {
+            'q': {
+              'source': 's',
+              'dataset': 'data',
+              'select': ['region'],
+            },
+          },
+          widgets: [
+            {'id': 'f', 'type': 'filter', 'control': 'region'},
+            {
+              'id': 'l',
+              'type': 'list',
+              'data': 'q',
+              'primary': 'region',
+              'onSelect': {'setControl': 'region'},
+            },
+          ],
+        ),
+      ),
+    );
     final chosen = <(String, String?)>[];
-    await show(tester, d, results({'q': const QueryResult(rows: [{'region': 'South'}, {'region': 'Mars'}])}), onControl: (id, v) => chosen.add((id, v)));
+    await show(
+      tester,
+      d,
+      results({
+        'q': const QueryResult(
+          rows: [
+            {'region': 'South'},
+            {'region': 'Mars'},
+          ],
+        ),
+      }),
+      onControl: (id, v) => chosen.add((id, v)),
+    );
     await tester.tap(find.text('South'));
     await tester.tap(find.text('Mars'));
     expect(chosen, [('region', 'South')]);

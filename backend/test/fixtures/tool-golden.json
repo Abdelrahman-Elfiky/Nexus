@@ -1,0 +1,1761 @@
+{
+  "NEEDS": {
+    "whoami": "nexus:dashboards.read",
+    "list_dashboards": "nexus:dashboards.read",
+    "get_dashboard": "nexus:dashboards.read",
+    "create_dashboard": "nexus:dashboards.write",
+    "update_dashboard": "nexus:dashboards.write",
+    "schema_get": "nexus:dashboards.read",
+    "source_list": "nexus:dashboards.read",
+    "source_describe": "nexus:dashboards.read",
+    "source_query": "nexus:dashboards.read",
+    "workspace_list": "nexus:dashboards.read",
+    "workspace_get": "nexus:dashboards.read",
+    "workspace_create": "nexus:dashboards.write",
+    "workspace_update": "nexus:dashboards.write",
+    "destination_list": "nexus:dashboards.read",
+    "nexus_status": "nexus:dashboards.read",
+    "destination_open": "nexus:dashboards.write",
+    "workspace_home": "nexus:dashboards.write",
+    "navigate_back": "nexus:dashboards.write"
+  },
+  "CHAT_TOOLS": [
+    "destination_list",
+    "nexus_status",
+    "list_dashboards",
+    "get_dashboard",
+    "workspace_list",
+    "workspace_get",
+    "schema_get",
+    "source_list",
+    "source_describe",
+    "source_query",
+    "destination_open",
+    "workspace_home",
+    "navigate_back"
+  ],
+  "TOOLS": {
+    "nexus_status": {
+      "tier": "T1",
+      "kind": "status",
+      "mvpOffered": true,
+      "confirm": false
+    },
+    "destination_list": {
+      "tier": "T1",
+      "kind": "navigation-metadata",
+      "mvpOffered": true,
+      "confirm": false
+    },
+    "destination_open": {
+      "tier": "T1",
+      "kind": "navigation-action",
+      "mvpOffered": true,
+      "confirm": true
+    },
+    "workspace_home": {
+      "tier": "T1",
+      "kind": "navigation-action",
+      "mvpOffered": false,
+      "confirm": true
+    },
+    "navigate_back": {
+      "tier": "T1",
+      "kind": "navigation-action",
+      "mvpOffered": false,
+      "confirm": true
+    },
+    "schema_get": {
+      "tier": "T1",
+      "kind": "static-schema",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "list_dashboards": {
+      "tier": "T2",
+      "kind": "metadata",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "workspace_list": {
+      "tier": "T2",
+      "kind": "metadata",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "source_list": {
+      "tier": "T2",
+      "kind": "metadata",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "source_describe": {
+      "tier": "T3",
+      "kind": "schema",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "get_dashboard": {
+      "tier": "T4",
+      "kind": "business-data",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "workspace_get": {
+      "tier": "T4",
+      "kind": "business-data",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "source_query": {
+      "tier": "T5",
+      "kind": "business-data",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "whoami": {
+      "tier": null,
+      "kind": "identity",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "create_dashboard": {
+      "tier": null,
+      "kind": "document-write",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "update_dashboard": {
+      "tier": null,
+      "kind": "document-write",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "workspace_create": {
+      "tier": null,
+      "kind": "document-write",
+      "mvpOffered": false,
+      "confirm": false
+    },
+    "workspace_update": {
+      "tier": null,
+      "kind": "document-write",
+      "mvpOffered": false,
+      "confirm": false
+    }
+  },
+  "tools": {
+    "whoami": {
+      "description": "Who this connection acts as, and what it may do.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "list_dashboards": {
+      "description": "List your dashboards.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "get_dashboard": {
+      "description": "Read one of your dashboards.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "dashboardId": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "dashboardId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "create_dashboard": {
+      "description": "Create a dashboard you own.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "A Nexus dashboard document (NDS v2). Call schema_get and source_describe first. The server sets id and revision. Widgets get values from \"data\" queries over sources: never type data values into the document. Example: {\"nds\":2,\"id\":\"ignored\",\"revision\":1,\"title\":\"My dashboard\",\"data\":{},\"widgets\":[{\"id\":\"summary\",\"type\":\"text\",\"markdown\":\"Some **Markdown** text.\"}],\"layout\":{\"wide\":[[\"summary\"]],\"compact\":[[\"summary\"]]}}"
+          }
+        },
+        "required": [
+          "definition"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "update_dashboard": {
+      "description": "Replace one of your dashboards. Pass the revision you read.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "dashboardId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "definition": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "A Nexus dashboard document (NDS v2). Call schema_get and source_describe first. The server sets id and revision. Widgets get values from \"data\" queries over sources: never type data values into the document. Example: {\"nds\":2,\"id\":\"ignored\",\"revision\":1,\"title\":\"My dashboard\",\"data\":{},\"widgets\":[{\"id\":\"summary\",\"type\":\"text\",\"markdown\":\"Some **Markdown** text.\"}],\"layout\":{\"wide\":[[\"summary\"]],\"compact\":[[\"summary\"]]}}"
+          }
+        },
+        "required": [
+          "dashboardId",
+          "revision",
+          "definition"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "destination_list": {
+      "description": "Lists the customer's registered destinations (websites and dashboards that open inside Nexus). Read-only.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "nexus_status": {
+      "description": "Is a Nexus browser tab connected to Claude? Reports how many tabs have the Claude link enabled. The user turns the link on in the tab. documentVisible is the browser's page-visibility state as the tab last reported it (lastReportedSecondsAgo seconds ago): false means the browser has hidden the page (minimized, covered or in a background tab); true does not prove a person is looking at it. It never blocks navigation.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "destination_open": {
+      "description": "Open one of your registered destinations in your connected Nexus tab. Pass an id from destination_list. Addresses are never accepted.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "destinationId": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "required": [
+          "destinationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "workspace_home": {
+      "description": "Show the Nexus home screen in your connected Nexus tab.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "navigate_back": {
+      "description": "Go back one step in your connected Nexus tab's Nexus history.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "schema_get": {
+      "description": "The JSON schema of dashboard and workspace documents, including the widget types.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "source_list": {
+      "description": "Data sources available to your organization. All data is synthetic.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "source_describe": {
+      "description": "Field names and types of one source. Values are not returned: widgets read them directly.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "sourceId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "source_query": {
+      "description": "Run a read-only query on one of your organization's sources with the Nexus query engine, to explore real values before designing a dashboard. Same fields as a dashboard data binding, without controls. At most 100 rows. Every field used in filter, groupBy, aggregates or range must also be listed in select. With groupBy or aggregates, the result has only the groupBy fields and the aggregate outputs. count counts the non-empty values of one named field, for example select: [\"ticket\"], aggregates: [{field: \"ticket\", fn: \"count\", as: \"tickets\"}]; \"*\" is not supported. sum and avg need a number field; min and max need a number or datetime field. in takes a list of values; every other filter operator takes a single value of the field's type.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+          },
+          "select": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+            }
+          },
+          "filter": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+                },
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "eq",
+                    "neq",
+                    "lt",
+                    "lte",
+                    "gt",
+                    "gte",
+                    "in",
+                    "contains"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200,
+                            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "op",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "groupBy": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+            }
+          },
+          "aggregates": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+                },
+                "fn": {
+                  "type": "string",
+                  "enum": [
+                    "count",
+                    "sum",
+                    "avg",
+                    "min",
+                    "max"
+                  ]
+                },
+                "as": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+                }
+              },
+              "required": [
+                "field",
+                "fn",
+                "as"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sort": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+                },
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "dir"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "24h",
+                  "7d",
+                  "30d",
+                  "90d",
+                  "1y",
+                  "all"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "preset"
+            ],
+            "additionalProperties": false
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "sourceId",
+          "select"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "workspace_list": {
+      "description": "List your workspaces.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "workspace_get": {
+      "description": "Read one of your workspaces.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "workspace_create": {
+      "description": "Arrange several of your dashboards in one workspace.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "panels": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "description": "Panels: {panelId, dashboardId, grid: {wide: {x, y, w, h} on 12 columns, compact: {order}}}. Panels must not overlap."
+          }
+        },
+        "required": [
+          "title",
+          "panels"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "workspace_update": {
+      "description": "Replace one of your workspaces. Pass the revision you read.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "panels": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "description": "Panels: {panelId, dashboardId, grid: {wide: {x, y, w, h} on 12 columns, compact: {order}}}. Panels must not overlap."
+          }
+        },
+        "required": [
+          "workspaceId",
+          "revision",
+          "title",
+          "panels"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "samples": {
+    "destination_list": [
+      {
+        "ok": true,
+        "value": [
+          {
+            "id": "dst_a",
+            "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+            "url": "u",
+            "x": 1
+          },
+          {
+            "id": "bad id",
+            "name": "n"
+          },
+          {
+            "id": "dst_b",
+            "name": 5
+          },
+          null,
+          {
+            "id": "dst_c",
+            "name": "ok",
+            "aliases": [
+              "a"
+            ]
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "value": "nope"
+      },
+      {
+        "ok": true,
+        "value": [
+          {
+            "id": "d0",
+            "name": "n0"
+          },
+          {
+            "id": "d1",
+            "name": "n1"
+          },
+          {
+            "id": "d2",
+            "name": "n2"
+          },
+          {
+            "id": "d3",
+            "name": "n3"
+          },
+          {
+            "id": "d4",
+            "name": "n4"
+          },
+          {
+            "id": "d5",
+            "name": "n5"
+          },
+          {
+            "id": "d6",
+            "name": "n6"
+          },
+          {
+            "id": "d7",
+            "name": "n7"
+          },
+          {
+            "id": "d8",
+            "name": "n8"
+          },
+          {
+            "id": "d9",
+            "name": "n9"
+          },
+          {
+            "id": "d10",
+            "name": "n10"
+          },
+          {
+            "id": "d11",
+            "name": "n11"
+          },
+          {
+            "id": "d12",
+            "name": "n12"
+          },
+          {
+            "id": "d13",
+            "name": "n13"
+          },
+          {
+            "id": "d14",
+            "name": "n14"
+          },
+          {
+            "id": "d15",
+            "name": "n15"
+          },
+          {
+            "id": "d16",
+            "name": "n16"
+          },
+          {
+            "id": "d17",
+            "name": "n17"
+          },
+          {
+            "id": "d18",
+            "name": "n18"
+          },
+          {
+            "id": "d19",
+            "name": "n19"
+          },
+          {
+            "id": "d20",
+            "name": "n20"
+          },
+          {
+            "id": "d21",
+            "name": "n21"
+          },
+          {
+            "id": "d22",
+            "name": "n22"
+          },
+          {
+            "id": "d23",
+            "name": "n23"
+          },
+          {
+            "id": "d24",
+            "name": "n24"
+          },
+          {
+            "id": "d25",
+            "name": "n25"
+          },
+          {
+            "id": "d26",
+            "name": "n26"
+          },
+          {
+            "id": "d27",
+            "name": "n27"
+          },
+          {
+            "id": "d28",
+            "name": "n28"
+          },
+          {
+            "id": "d29",
+            "name": "n29"
+          },
+          {
+            "id": "d30",
+            "name": "n30"
+          },
+          {
+            "id": "d31",
+            "name": "n31"
+          },
+          {
+            "id": "d32",
+            "name": "n32"
+          },
+          {
+            "id": "d33",
+            "name": "n33"
+          },
+          {
+            "id": "d34",
+            "name": "n34"
+          },
+          {
+            "id": "d35",
+            "name": "n35"
+          },
+          {
+            "id": "d36",
+            "name": "n36"
+          },
+          {
+            "id": "d37",
+            "name": "n37"
+          },
+          {
+            "id": "d38",
+            "name": "n38"
+          },
+          {
+            "id": "d39",
+            "name": "n39"
+          },
+          {
+            "id": "d40",
+            "name": "n40"
+          },
+          {
+            "id": "d41",
+            "name": "n41"
+          },
+          {
+            "id": "d42",
+            "name": "n42"
+          },
+          {
+            "id": "d43",
+            "name": "n43"
+          },
+          {
+            "id": "d44",
+            "name": "n44"
+          },
+          {
+            "id": "d45",
+            "name": "n45"
+          },
+          {
+            "id": "d46",
+            "name": "n46"
+          },
+          {
+            "id": "d47",
+            "name": "n47"
+          },
+          {
+            "id": "d48",
+            "name": "n48"
+          },
+          {
+            "id": "d49",
+            "name": "n49"
+          },
+          {
+            "id": "d50",
+            "name": "n50"
+          },
+          {
+            "id": "d51",
+            "name": "n51"
+          },
+          {
+            "id": "d52",
+            "name": "n52"
+          },
+          {
+            "id": "d53",
+            "name": "n53"
+          },
+          {
+            "id": "d54",
+            "name": "n54"
+          },
+          {
+            "id": "d55",
+            "name": "n55"
+          },
+          {
+            "id": "d56",
+            "name": "n56"
+          },
+          {
+            "id": "d57",
+            "name": "n57"
+          },
+          {
+            "id": "d58",
+            "name": "n58"
+          },
+          {
+            "id": "d59",
+            "name": "n59"
+          },
+          {
+            "id": "d60",
+            "name": "n60"
+          },
+          {
+            "id": "d61",
+            "name": "n61"
+          },
+          {
+            "id": "d62",
+            "name": "n62"
+          },
+          {
+            "id": "d63",
+            "name": "n63"
+          },
+          {
+            "id": "d64",
+            "name": "n64"
+          },
+          {
+            "id": "d65",
+            "name": "n65"
+          },
+          {
+            "id": "d66",
+            "name": "n66"
+          },
+          {
+            "id": "d67",
+            "name": "n67"
+          },
+          {
+            "id": "d68",
+            "name": "n68"
+          },
+          {
+            "id": "d69",
+            "name": "n69"
+          },
+          {
+            "id": "d70",
+            "name": "n70"
+          },
+          {
+            "id": "d71",
+            "name": "n71"
+          },
+          {
+            "id": "d72",
+            "name": "n72"
+          },
+          {
+            "id": "d73",
+            "name": "n73"
+          },
+          {
+            "id": "d74",
+            "name": "n74"
+          },
+          {
+            "id": "d75",
+            "name": "n75"
+          },
+          {
+            "id": "d76",
+            "name": "n76"
+          },
+          {
+            "id": "d77",
+            "name": "n77"
+          },
+          {
+            "id": "d78",
+            "name": "n78"
+          },
+          {
+            "id": "d79",
+            "name": "n79"
+          },
+          {
+            "id": "d80",
+            "name": "n80"
+          },
+          {
+            "id": "d81",
+            "name": "n81"
+          },
+          {
+            "id": "d82",
+            "name": "n82"
+          },
+          {
+            "id": "d83",
+            "name": "n83"
+          },
+          {
+            "id": "d84",
+            "name": "n84"
+          },
+          {
+            "id": "d85",
+            "name": "n85"
+          },
+          {
+            "id": "d86",
+            "name": "n86"
+          },
+          {
+            "id": "d87",
+            "name": "n87"
+          },
+          {
+            "id": "d88",
+            "name": "n88"
+          },
+          {
+            "id": "d89",
+            "name": "n89"
+          },
+          {
+            "id": "d90",
+            "name": "n90"
+          },
+          {
+            "id": "d91",
+            "name": "n91"
+          },
+          {
+            "id": "d92",
+            "name": "n92"
+          },
+          {
+            "id": "d93",
+            "name": "n93"
+          },
+          {
+            "id": "d94",
+            "name": "n94"
+          },
+          {
+            "id": "d95",
+            "name": "n95"
+          },
+          {
+            "id": "d96",
+            "name": "n96"
+          },
+          {
+            "id": "d97",
+            "name": "n97"
+          },
+          {
+            "id": "d98",
+            "name": "n98"
+          },
+          {
+            "id": "d99",
+            "name": "n99"
+          },
+          {
+            "id": "d100",
+            "name": "n100"
+          },
+          {
+            "id": "d101",
+            "name": "n101"
+          },
+          {
+            "id": "d102",
+            "name": "n102"
+          },
+          {
+            "id": "d103",
+            "name": "n103"
+          },
+          {
+            "id": "d104",
+            "name": "n104"
+          },
+          {
+            "id": "d105",
+            "name": "n105"
+          },
+          {
+            "id": "d106",
+            "name": "n106"
+          },
+          {
+            "id": "d107",
+            "name": "n107"
+          },
+          {
+            "id": "d108",
+            "name": "n108"
+          },
+          {
+            "id": "d109",
+            "name": "n109"
+          },
+          {
+            "id": "d110",
+            "name": "n110"
+          },
+          {
+            "id": "d111",
+            "name": "n111"
+          },
+          {
+            "id": "d112",
+            "name": "n112"
+          },
+          {
+            "id": "d113",
+            "name": "n113"
+          },
+          {
+            "id": "d114",
+            "name": "n114"
+          },
+          {
+            "id": "d115",
+            "name": "n115"
+          },
+          {
+            "id": "d116",
+            "name": "n116"
+          },
+          {
+            "id": "d117",
+            "name": "n117"
+          },
+          {
+            "id": "d118",
+            "name": "n118"
+          },
+          {
+            "id": "d119",
+            "name": "n119"
+          },
+          {
+            "id": "d120",
+            "name": "n120"
+          },
+          {
+            "id": "d121",
+            "name": "n121"
+          },
+          {
+            "id": "d122",
+            "name": "n122"
+          },
+          {
+            "id": "d123",
+            "name": "n123"
+          },
+          {
+            "id": "d124",
+            "name": "n124"
+          },
+          {
+            "id": "d125",
+            "name": "n125"
+          },
+          {
+            "id": "d126",
+            "name": "n126"
+          },
+          {
+            "id": "d127",
+            "name": "n127"
+          },
+          {
+            "id": "d128",
+            "name": "n128"
+          },
+          {
+            "id": "d129",
+            "name": "n129"
+          }
+        ]
+      },
+      {
+        "ok": false,
+        "error": "not_found"
+      },
+      {
+        "ok": false,
+        "error": "Bad Code!"
+      }
+    ],
+    "nexus_status": [
+      {
+        "ok": true,
+        "value": {
+          "connected": true,
+          "bound": false,
+          "code": "ok",
+          "tabId": "t",
+          "extra": 1
+        }
+      },
+      {
+        "ok": true,
+        "value": {
+          "connected": "yes",
+          "code": "has space"
+        }
+      },
+      {
+        "ok": true,
+        "value": {}
+      },
+      {
+        "ok": true,
+        "value": null
+      },
+      {
+        "ok": false,
+        "error": "x_y",
+        "outcomeUnknown": true
+      }
+    ],
+    "destination_open": [
+      {
+        "ok": true,
+        "value": {
+          "status": "opened",
+          "destinationId": "dst_a",
+          "frame": "main",
+          "contentVerified": true,
+          "url": "https://x"
+        }
+      },
+      {
+        "ok": true,
+        "value": {
+          "status": "has space"
+        }
+      },
+      {
+        "ok": true,
+        "duplicate": true,
+        "value": {}
+      }
+    ],
+    "get_dashboard": [
+      {
+        "ok": true,
+        "value": {
+          "a": 1
+        }
+      },
+      {
+        "ok": false,
+        "error": "forbidden"
+      }
+    ]
+  },
+  "minimized": {
+    "destination_list": [
+      {
+        "ok": true,
+        "value": [
+          {
+            "id": "dst_a",
+            "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+          },
+          {
+            "id": "dst_c",
+            "name": "ok"
+          }
+        ]
+      },
+      {
+        "ok": true,
+        "value": []
+      },
+      {
+        "ok": true,
+        "value": [
+          {
+            "id": "d0",
+            "name": "n0"
+          },
+          {
+            "id": "d1",
+            "name": "n1"
+          },
+          {
+            "id": "d2",
+            "name": "n2"
+          },
+          {
+            "id": "d3",
+            "name": "n3"
+          },
+          {
+            "id": "d4",
+            "name": "n4"
+          },
+          {
+            "id": "d5",
+            "name": "n5"
+          },
+          {
+            "id": "d6",
+            "name": "n6"
+          },
+          {
+            "id": "d7",
+            "name": "n7"
+          },
+          {
+            "id": "d8",
+            "name": "n8"
+          },
+          {
+            "id": "d9",
+            "name": "n9"
+          },
+          {
+            "id": "d10",
+            "name": "n10"
+          },
+          {
+            "id": "d11",
+            "name": "n11"
+          },
+          {
+            "id": "d12",
+            "name": "n12"
+          },
+          {
+            "id": "d13",
+            "name": "n13"
+          },
+          {
+            "id": "d14",
+            "name": "n14"
+          },
+          {
+            "id": "d15",
+            "name": "n15"
+          },
+          {
+            "id": "d16",
+            "name": "n16"
+          },
+          {
+            "id": "d17",
+            "name": "n17"
+          },
+          {
+            "id": "d18",
+            "name": "n18"
+          },
+          {
+            "id": "d19",
+            "name": "n19"
+          },
+          {
+            "id": "d20",
+            "name": "n20"
+          },
+          {
+            "id": "d21",
+            "name": "n21"
+          },
+          {
+            "id": "d22",
+            "name": "n22"
+          },
+          {
+            "id": "d23",
+            "name": "n23"
+          },
+          {
+            "id": "d24",
+            "name": "n24"
+          },
+          {
+            "id": "d25",
+            "name": "n25"
+          },
+          {
+            "id": "d26",
+            "name": "n26"
+          },
+          {
+            "id": "d27",
+            "name": "n27"
+          },
+          {
+            "id": "d28",
+            "name": "n28"
+          },
+          {
+            "id": "d29",
+            "name": "n29"
+          },
+          {
+            "id": "d30",
+            "name": "n30"
+          },
+          {
+            "id": "d31",
+            "name": "n31"
+          },
+          {
+            "id": "d32",
+            "name": "n32"
+          },
+          {
+            "id": "d33",
+            "name": "n33"
+          },
+          {
+            "id": "d34",
+            "name": "n34"
+          },
+          {
+            "id": "d35",
+            "name": "n35"
+          },
+          {
+            "id": "d36",
+            "name": "n36"
+          },
+          {
+            "id": "d37",
+            "name": "n37"
+          },
+          {
+            "id": "d38",
+            "name": "n38"
+          },
+          {
+            "id": "d39",
+            "name": "n39"
+          },
+          {
+            "id": "d40",
+            "name": "n40"
+          },
+          {
+            "id": "d41",
+            "name": "n41"
+          },
+          {
+            "id": "d42",
+            "name": "n42"
+          },
+          {
+            "id": "d43",
+            "name": "n43"
+          },
+          {
+            "id": "d44",
+            "name": "n44"
+          },
+          {
+            "id": "d45",
+            "name": "n45"
+          },
+          {
+            "id": "d46",
+            "name": "n46"
+          },
+          {
+            "id": "d47",
+            "name": "n47"
+          },
+          {
+            "id": "d48",
+            "name": "n48"
+          },
+          {
+            "id": "d49",
+            "name": "n49"
+          },
+          {
+            "id": "d50",
+            "name": "n50"
+          },
+          {
+            "id": "d51",
+            "name": "n51"
+          },
+          {
+            "id": "d52",
+            "name": "n52"
+          },
+          {
+            "id": "d53",
+            "name": "n53"
+          },
+          {
+            "id": "d54",
+            "name": "n54"
+          },
+          {
+            "id": "d55",
+            "name": "n55"
+          },
+          {
+            "id": "d56",
+            "name": "n56"
+          },
+          {
+            "id": "d57",
+            "name": "n57"
+          },
+          {
+            "id": "d58",
+            "name": "n58"
+          },
+          {
+            "id": "d59",
+            "name": "n59"
+          },
+          {
+            "id": "d60",
+            "name": "n60"
+          },
+          {
+            "id": "d61",
+            "name": "n61"
+          },
+          {
+            "id": "d62",
+            "name": "n62"
+          },
+          {
+            "id": "d63",
+            "name": "n63"
+          },
+          {
+            "id": "d64",
+            "name": "n64"
+          },
+          {
+            "id": "d65",
+            "name": "n65"
+          },
+          {
+            "id": "d66",
+            "name": "n66"
+          },
+          {
+            "id": "d67",
+            "name": "n67"
+          },
+          {
+            "id": "d68",
+            "name": "n68"
+          },
+          {
+            "id": "d69",
+            "name": "n69"
+          },
+          {
+            "id": "d70",
+            "name": "n70"
+          },
+          {
+            "id": "d71",
+            "name": "n71"
+          },
+          {
+            "id": "d72",
+            "name": "n72"
+          },
+          {
+            "id": "d73",
+            "name": "n73"
+          },
+          {
+            "id": "d74",
+            "name": "n74"
+          },
+          {
+            "id": "d75",
+            "name": "n75"
+          },
+          {
+            "id": "d76",
+            "name": "n76"
+          },
+          {
+            "id": "d77",
+            "name": "n77"
+          },
+          {
+            "id": "d78",
+            "name": "n78"
+          },
+          {
+            "id": "d79",
+            "name": "n79"
+          },
+          {
+            "id": "d80",
+            "name": "n80"
+          },
+          {
+            "id": "d81",
+            "name": "n81"
+          },
+          {
+            "id": "d82",
+            "name": "n82"
+          },
+          {
+            "id": "d83",
+            "name": "n83"
+          },
+          {
+            "id": "d84",
+            "name": "n84"
+          },
+          {
+            "id": "d85",
+            "name": "n85"
+          },
+          {
+            "id": "d86",
+            "name": "n86"
+          },
+          {
+            "id": "d87",
+            "name": "n87"
+          },
+          {
+            "id": "d88",
+            "name": "n88"
+          },
+          {
+            "id": "d89",
+            "name": "n89"
+          },
+          {
+            "id": "d90",
+            "name": "n90"
+          },
+          {
+            "id": "d91",
+            "name": "n91"
+          },
+          {
+            "id": "d92",
+            "name": "n92"
+          },
+          {
+            "id": "d93",
+            "name": "n93"
+          },
+          {
+            "id": "d94",
+            "name": "n94"
+          },
+          {
+            "id": "d95",
+            "name": "n95"
+          },
+          {
+            "id": "d96",
+            "name": "n96"
+          },
+          {
+            "id": "d97",
+            "name": "n97"
+          },
+          {
+            "id": "d98",
+            "name": "n98"
+          },
+          {
+            "id": "d99",
+            "name": "n99"
+          }
+        ]
+      },
+      {
+        "ok": false,
+        "error": "not_found"
+      },
+      {
+        "ok": false,
+        "error": "failed"
+      }
+    ],
+    "nexus_status": [
+      {
+        "ok": true,
+        "value": {
+          "connected": true,
+          "bound": false,
+          "code": "ok"
+        }
+      },
+      {
+        "ok": true,
+        "value": {}
+      },
+      {
+        "ok": true,
+        "value": {}
+      },
+      {
+        "ok": true,
+        "value": {}
+      },
+      {
+        "ok": false,
+        "error": "x_y",
+        "outcomeUnknown": true
+      }
+    ],
+    "destination_open": [
+      {
+        "ok": true,
+        "value": {
+          "status": "opened",
+          "destinationId": "dst_a",
+          "frame": "main",
+          "contentVerified": true
+        }
+      },
+      {
+        "ok": true,
+        "value": {}
+      },
+      {
+        "ok": true,
+        "value": {},
+        "duplicate": true
+      }
+    ],
+    "get_dashboard": [
+      {
+        "ok": false,
+        "error": "failed"
+      },
+      {
+        "ok": false,
+        "error": "forbidden"
+      }
+    ]
+  }
+}

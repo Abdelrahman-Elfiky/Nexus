@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
+import 'shell_nav.dart';
 import '../features/account/presentation/account_screen.dart';
 import '../features/activity/presentation/activity_screen.dart';
 import '../features/assistant/presentation/assistant_screen.dart';
@@ -36,13 +37,17 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoint.medium;
-    final pages = IndexedStack(index: _index, children: [
-      OverviewScreen(onShowLibrary: () => _go(1), onShowActivity: () => _go(3)),
-      const LibraryScreen(),
-      const AssistantScreen(),
-      const ActivityScreen(),
-      const AccountScreen(),
-    ]);
+    final tabs = _Tabs(
+      index: _index,
+      children: [
+        OverviewScreen(onShowLibrary: () => _go(1), onShowActivity: () => _go(3)),
+        const LibraryScreen(),
+        const AssistantScreen(),
+        const ActivityScreen(),
+        const AccountScreen(),
+      ],
+    );
+    final pages = ShellNav(openAccount: () => _go(4), child: tabs);
     // Back on another tab returns to Home. On Home the app asks to leave itself (MainActivity
     // then backgrounds it): left to Android's default, the activity is destroyed with its state.
     return PopScope(
@@ -56,26 +61,65 @@ class _AppShellState extends State<AppShell> {
         }
       },
       child: Scaffold(
-      body: wide
-          ? Row(children: [
-              NavigationRail(
-                selectedIndex: _index,
-                onDestinationSelected: _go,
-                labelType: NavigationRailLabelType.all,
-                destinations: [for (final (icon, on, label) in _destinations) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(on), label: Text(label))],
+        body: wide
+            ? Row(
+                children: [
+                  NavigationRail(
+                    selectedIndex: _index,
+                    onDestinationSelected: _go,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: [for (final (icon, on, label) in _destinations) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(on), label: Text(label))],
+                  ),
+                  VerticalDivider(width: 1, color: Palette.of(context).outline),
+                  Expanded(child: pages),
+                ],
+              )
+            : pages,
+        bottomNavigationBar: wide
+            ? null
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: Palette.of(context).outline)),
+                ),
+                child: NavigationBar(
+                  selectedIndex: _index,
+                  onDestinationSelected: _go,
+                  destinations: [for (final (icon, on, label) in _destinations) NavigationDestination(icon: Icon(icon), selectedIcon: Icon(on), label: label)],
+                ),
               ),
-              const VerticalDivider(width: 1),
-              Expanded(child: pages),
-            ])
-          : pages,
-      bottomNavigationBar: wide
-          ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: _go,
-              destinations: [for (final (icon, on, label) in _destinations) NavigationDestination(icon: Icon(icon), selectedIcon: Icon(on), label: label)],
-            ),
       ),
     );
   }
+}
+
+/// An [IndexedStack] (every tab keeps its state) whose content fades in briefly when the tab changes.
+class _Tabs extends StatefulWidget {
+  const _Tabs({required this.index, required this.children});
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_Tabs> createState() => _TabsState();
+}
+
+class _TabsState extends State<_Tabs> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: Motion.base, value: 1);
+
+  @override
+  void didUpdateWidget(_Tabs old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) _c.forward(from: 0.35);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: CurvedAnimation(parent: _c, curve: Motion.curve),
+    child: IndexedStack(index: widget.index, children: widget.children),
+  );
 }

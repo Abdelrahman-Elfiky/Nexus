@@ -1,3 +1,4 @@
+import { NEEDS_APPROVAL } from "../src/tools.mjs";
 // /mcp never holds the store lock while asking about membership, and abandoned lookups are really cancelled.
 // The REAL Clerk SDK lookup (clerkMembership) runs against a stand-in "Clerk" on 127.0.0.1 with a dummy key; MCP calls use the
 // official client. Synthetic people and data, temporary folders, no other host.
@@ -171,7 +172,7 @@ test("a timeout revives no consent: removed and added again still needs a new gr
   await assert.rejects(call(c));
   assert.equal(consented(x), false);
   clerk.members.set("user_alice", [["org_a", "orgmem_alice_2"]]);
-  assert.deepEqual(await call(c), { error: "consent_required" });
+  assert.deepEqual(await call(c), { error: "consent_required", message: NEEDS_APPROVAL });
   assert.equal(consented(x), false);
 });
 

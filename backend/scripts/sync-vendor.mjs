@@ -3,7 +3,7 @@
 import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const nexus = process.env.NEXUS_DIR ?? "D:/Nexus";
+const nexus = process.env.NEXUS_DIR ?? fileURLToPath(new URL("../../legacy/hub-agent", import.meta.url));
 const to = fileURLToPath(new URL("../vendor/", import.meta.url));
 const files = {
   "packages/protocol-ts/dist/contracts/documents.js": "documents.js",

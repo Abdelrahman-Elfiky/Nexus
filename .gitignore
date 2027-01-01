@@ -1,0 +1,59 @@
+# ---- Secrets and machine-local files: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.p8
+*.dpapi
+key.properties
+google-services.json
+GoogleService-Info.plist
+nexus-identity*.json
+secrets/
+settings.local.json
+local.properties
+
+# ---- Runtime state, logs, test output ----
+.state/
+.state-test-launcher/
+.claude-profile/
+/backend/data/
+/backend/results/
+*.log
+.tmp/
+.build-env/
+dist/
+
+# ---- Dependencies and build output ----
+node_modules/
+.npm-cache/
+.pnpm-store/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec_overrides.yaml
+build/
+coverage/
+*.tsbuildinfo
+.gradle/
+.kotlin/
+.vitest/
+
+# ---- Downloaded binaries and packages restored by scripts ----
+tools/cloudflared/
+backend/vendor/clerk-js-6.50.5/archive/
+backend/vendor/clerk-js-6.50.5/extracted/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json

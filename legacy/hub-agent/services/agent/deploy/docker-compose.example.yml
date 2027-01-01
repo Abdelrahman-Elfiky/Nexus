@@ -1,0 +1,36 @@
+# One agent container PER USER / PER ENVIRONMENT. Never share a container, volume or secret between users.
+# STATUS: example only — not run in Phase 3 (no Docker on the dev machine).
+#
+# First-time setup (interactive, once):
+#   docker compose run --rm agent init --hub-url wss://hub.example.org/v1 --hub-name my-hub --name cloud-agent-alice
+#   docker compose run --rm agent project add repo /workspace/repo --label "Repo"
+#   docker compose run --rm agent profile add work --provider anthropic --projects repo
+# The API key comes from a Docker secret (file at /run/secrets/nexus_profile.work.apikey), never from an image layer
+# or an environment variable listed in this file.
+# Pair a phone:  docker compose exec agent node /opt/nexus-agent/dist/cli.js pair --role operator
+services:
+  agent:
+    image: nexus-agent:local
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true                 # root filesystem is read-only
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]                 # no Linux capabilities
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
+    # No `ports:` — the agent never listens on a public interface. Outbound wss to the hub is all it needs.
+    environment:
+      NEXUS_AGENT_HOME: /data
+    volumes:
+      - agent-data:/data            # identity key, state, audit log (0700/0600)
+      - ./workspace/repo:/workspace/repo   # ONLY the project directories this user authorises
+    secrets:
+      - nexus_profile.work.apikey
+volumes:
+  agent-data:
+secrets:
+  nexus_profile.work.apikey:
+    file: ./secrets/work.apikey     # chmod 600, outside version control

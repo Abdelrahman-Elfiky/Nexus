@@ -1,0 +1,29 @@
+{
+  "name": "@nexus/hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nexus Hub — untrusted, self-hostable relay for end-to-end encrypted envelopes",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "nexus-hub": "dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node --disable-warning=ExperimentalWarning dist/main.js"
+  },
+  "dependencies": {
+    "@nexus/protocol": "workspace:*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.5.13",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "license": "Apache-2.0"
+}

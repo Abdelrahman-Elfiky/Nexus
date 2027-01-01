@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus</title>
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1b2430; --muted: #5d6b7b; --line: #d9e0e8; --card: #f5f8fb; --accent: #1f3a5f; --ok: #1a7f4b; --warn: #9a5b00; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14181d; --fg: #e8edf2; --muted: #9aa8b6; --line: #2a333d; --card: #1b2128; --accent: #7fa6d9; --ok: #4cc38a; --warn: #e0a84a; } }
+  :root[data-theme="light"] { --bg: #ffffff; --fg: #1b2430; --muted: #5d6b7b; --line: #d9e0e8; --card: #f5f8fb; --accent: #1f3a5f; --ok: #1a7f4b; --warn: #9a5b00; }
+  :root[data-theme="dark"] { --bg: #14181d; --fg: #e8edf2; --muted: #9aa8b6; --line: #2a333d; --card: #1b2128; --accent: #7fa6d9; --ok: #4cc38a; --warn: #e0a84a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  header svg { width: 32px; height: 32px; flex: none; }
+  h1 { font-size: 18px; margin: 0; flex: 1; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); }
+  button { font: inherit; min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.pick { width: 100%; text-align: left; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .muted { color: var(--muted); }
+  .banner { border-left: 4px solid var(--warn); }
+  .banner.ok { border-left-color: var(--ok); }
+  ul { margin: 6px 0 0; padding-left: 18px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .err { color: var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Nexus"><rect width="512" height="512" rx="112" fill="#1f3a5f"/><path d="M144 384V128h44l180 170V128h44v256h-44L188 214v170z" fill="#ffffff"/></svg>
+  <h1>Nexus</h1>
+  <span id="state" class="pill">Loading</span>
+  <button id="refresh" type="button" aria-label="Refresh">Refresh</button>
+  <button id="panel" type="button" hidden>Open in side panel</button>
+</header>
+<main id="root"><p class="muted">Loading your workspace…</p></main>
+<script>
+"use strict";
+(function () {
+  var nextId = 1, pending = new Map(), host = null, selected = null;
+  var root = document.getElementById("root"), stateEl = document.getElementById("state");
+
+  function post(msg) { window.parent.postMessage(msg, "*"); }
+  function request(method, params) {
+    return new Promise(function (resolve, reject) {
+      var id = nextId++; pending.set(id, { resolve: resolve, reject: reject });
+      post({ jsonrpc: "2.0", id: id, method: method, params: params });
+      setTimeout(function () { if (pending.delete(id)) reject({ message: "timeout" }); }, 30000);
+    });
+  }
+  function notify(method, params) { post({ jsonrpc: "2.0", method: method, params: params }); }
+
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent) return;
+    var m = e.data;
+    if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id !== undefined && m.method === undefined) {
+      var p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+      if (m.error) p.reject(m.error); else p.resolve(m.result);
+      return;
+    }
+    if (m.method === "ui/notifications/host-context-changed") applyContext(m.params);
+    else if (m.method === "ui/resource-teardown" && m.id !== undefined) post({ jsonrpc: "2.0", id: m.id, result: {} });
+  });
+
+  function applyContext(ctx) {
+    if (!ctx) return;
+    host = Object.assign({}, host, ctx);
+    if (ctx.theme === "light" || ctx.theme === "dark") document.documentElement.setAttribute("data-theme", ctx.theme);
+    var pad = ctx.safeAreaInsets; if (pad) document.body.style.padding = (16 + (pad.top || 0)) + "px " + (16 + (pad.right || 0)) + "px " + (16 + (pad.bottom || 0)) + "px " + (16 + (pad.left || 0)) + "px";
+  }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+
+  // A tool answer is the JSON text the server sends; anything else is shown as a short failure, never as markup.
+  function callTool(name, args) {
+    return request("tools/call", { name: name, arguments: args || {} }).then(function (r) {
+      var text = r && r.content && r.content[0] && r.content[0].type === "text" ? r.content[0].text : "";
+      var value = null; try { value = JSON.parse(text); } catch (e) { value = null; }
+      if (r && r.isError) return { error: value && value.error ? String(value.error) : "failed", message: value && value.message ? String(value.message) : "" };
+      return { value: value };
+    }, function () { return { error: "unavailable", message: "" }; });
+  }
+
+  function setState(text, cls) { stateEl.textContent = text; stateEl.className = "pill" + (cls ? " " + cls : ""); }
+
+  function problem(res) {
+    if (res.error === "consent_required") {
+      return el("div", { class: "card banner" }, [
+        el("strong", { text: "Sharing with Claude is turned off" }),
+        el("p", { text: "Nothing is shared with Claude yet. In the Nexus mobile app open Account, then Claude connection, and turn sharing on. Then press Refresh." })
+      ]);
+    }
+    return el("div", { class: "card banner" }, [el("strong", { text: "Nexus could not be reached" }), el("p", { class: "err", text: "Reason: " + res.error + ". Press Refresh to try again." })]);
+  }
+
+  function render(status, overview) {
+    root.textContent = "";
+    // Connection
+    root.appendChild(el("h2", { text: "Connection" }));
+    if (status.error) { root.appendChild(problem(status)); setState("Not shared", "warn"); return; }
+    var s = status.value || {};
+    setState("Connected", "ok");
+    root.appendChild(el("div", { class: "card" }, [
+      el("div", { class: "row" }, [el("span", { text: "Your Nexus workspace" }), el("code", { text: String(s.workspace || "") })]),
+      el("p", { class: "muted", text: "Signed in with your own Nexus account. Claude can read names and structure and can propose dashboards and data files. It cannot approve anything." })
+    ]));
+    if (overview.error) { root.appendChild(problem(overview)); return; }
+    var o = overview.value || {};
+    var pend = Array.isArray(o.pendingProposals) ? o.pendingProposals : [];
+    var dashboards = Array.isArray(o.dashboards) ? o.dashboards : [];
+
+    // Pending approvals
+    root.appendChild(el("h2", { text: "Waiting for your approval" }));
+    if (pend.length === 0) {
+      root.appendChild(el("div", { class: "card banner ok" }, [el("span", { text: "Nothing is waiting for approval." })]));
+    } else {
+      var box = el("div", { class: "card banner" }, [
+        el("strong", { text: pend.length + (pend.length === 1 ? " proposal is" : " proposals are") + " pending" }),
+        el("p", { text: "Open the Nexus mobile app to review and approve or reject. Nothing below exists in your workspace until you approve it there. Claude cannot approve it." })
+      ]);
+      var ul = el("ul", {});
+      pend.forEach(function (p) {
+        var what = p.kind === "data_file" ? "Data file" : p.kind === "dashboard_with_data" ? "Dashboard with data files" : "Dashboard";
+        ul.appendChild(el("li", { text: what + ": " + String(p.name || "(unnamed)") + ", expires " + String(p.expiresAt || "").slice(0, 16).replace("T", " ") + " UTC" }));
+      });
+      box.appendChild(ul); root.appendChild(box);
+    }
+
+    // Dashboards
+    root.appendChild(el("h2", { text: "Your dashboards" }));
+    if (dashboards.length === 0) root.appendChild(el("div", { class: "card muted", text: "You have no dashboards yet. Attach a CSV file in the conversation and ask Claude to propose one." }));
+    dashboards.forEach(function (d) {
+      var b = el("button", { type: "button", class: "pick", "aria-pressed": selected === d.id ? "true" : "false" }, [el("span", { text: String(d.title || d.id) }), el("span", { class: "muted", text: (d.widgets || 0) + " widgets" })]);
+      b.addEventListener("click", function () { selected = d.id; load(); });
+      root.appendChild(b);
+    });
+    if (selected && overview.outline) showOutline(overview.outline);
+  }
+
+  function showOutline(res) {
+    if (res.error) { root.appendChild(el("div", { class: "card err", text: "That dashboard could not be read (" + res.error + ")." })); return; }
+    var d = (res.value || {}).outline; if (!d) return;
+    var card = el("div", { class: "card" }, [el("strong", { text: String(d.title || d.id) }), el("p", { class: "muted", text: String(d.description || "No description.") + " Revision " + d.revision + "." })]);
+    var ul = el("ul", {});
+    (d.widgets || []).forEach(function (w) { ul.appendChild(el("li", { text: String(w.title || w.id) + " (" + String(w.type) + ")" })); });
+    card.appendChild(ul);
+    if ((d.dataSources || []).length) card.appendChild(el("p", { class: "muted", text: "Reads from data sources: " + d.dataSources.join(", ") }));
+    card.appendChild(el("p", { class: "muted", text: "Values and charts are shown in the Nexus mobile app, not here." }));
+    root.appendChild(card);
+  }
+
+  function load() {
+    setState("Loading");
+    Promise.all([callTool("nexus_status"), callTool("dashboard_overview"), selected ? callTool("dashboard_overview", { dashboardId: selected }) : Promise.resolve(null)]).then(function (r) {
+      var ov = r[1]; if (r[2]) ov.outline = r[2];
+      render(r[0], ov);
+      notify("ui/notifications/size-changed", { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight });
+    });
+  }
+
+  document.getElementById("refresh").addEventListener("click", load);
+  var panel = document.getElementById("panel");
+  panel.addEventListener("click", function () { request("ui/request-display-mode", { mode: "fullscreen" }).then(function (r) { if (r && r.mode === "fullscreen") panel.hidden = true; }, function () {}); });
+  if (window.ResizeObserver) new ResizeObserver(function () { notify("ui/notifications/size-changed", { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight }); }).observe(document.body);
+
+  request("ui/initialize", { appInfo: { name: "Nexus", version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] }, protocolVersion: "2026-01-26" }).then(function (r) {
+    applyContext(r && r.hostContext);
+    var modes = r && r.hostContext && r.hostContext.availableDisplayModes;
+    if (Array.isArray(modes) && modes.indexOf("fullscreen") >= 0 && r.hostContext.displayMode !== "fullscreen") panel.hidden = false;
+    notify("ui/notifications/initialized", {});
+    load();
+  }, function () { setState("Not in Claude", "warn"); root.textContent = "This panel opens inside Claude."; });
+})();
+</script>
+</body>
+</html>

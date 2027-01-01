@@ -1,0 +1,22 @@
+# systemd USER unit (Linux / cloud VM). Install to ~/.config/systemd/user/ and: systemctl --user enable --now nexus-agent
+# STATUS: not tested in Phase 3 (no Linux host).
+[Unit]
+Description=Nexus Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/node %h/nexus-agent/dist/cli.js run
+Restart=on-failure
+RestartSec=5
+# Hardening — the agent needs no more than a normal user's rights:
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=%h/.config/nexus-agent %h/projects
+ProtectHome=read-only
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=default.target

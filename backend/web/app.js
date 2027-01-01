@@ -2,6 +2,7 @@
 // so changes Claude makes through MCP appear without reloading.
 import { h, renderDashboard, renderWorkspace } from "./render.js";
 import { mountChat } from "./chat.js";
+import { mountSources } from "./sources.js";
 import { mountDestinations, quickOpen } from "./destinations.js";
 import { createLink, createLinkUi } from "./link.js";
 import { mountFrame, renderViewer } from "./viewer.js";
@@ -38,6 +39,7 @@ export function start({ getToken, onSignOut }) {
   addEventListener("keydown", onKey);
   let registry = null; // set while the Destinations page is showing
   let chatView = null; // set while the conversation page is showing
+  let sourcesView = null; // set while the Data sources page is showing
 
   // Nexus's own trail of visited screens (the last entry is the current one). "Back" uses this, never the browser's history,
   // so it cannot leave the app.
@@ -87,7 +89,7 @@ export function start({ getToken, onSignOut }) {
   const ui = createLinkUi(link);
   let frameView = null; // the frame of the destination page on screen; destroyed whenever the page changes
   const closeFrame = () => { frameView?.destroy(); frameView = null; };
-  const put = (node) => { closeFrame(); chatView?.destroy(); chatView = null; root.replaceChildren(toDom(node)); document.getElementById("link-slot")?.replaceChildren(ui.panel); };
+  const put = (node) => { closeFrame(); chatView?.destroy(); chatView = null; sourcesView?.destroy(); sourcesView = null; root.replaceChildren(toDom(node)); document.getElementById("link-slot")?.replaceChildren(ui.panel); };
   const load = async (definition) => ({ definition, result: await get(`/api/dashboards/${definition.id}/data?${new URLSearchParams(chosen[definition.id] ?? {})}`) });
   const change = (id) => (control, value) => { chosen[id] = { ...chosen[id], [control]: value }; refresh(); };
   const draw = ({ definition, result }) => renderDashboard(definition, result, change(definition.id));
@@ -99,7 +101,7 @@ export function start({ getToken, onSignOut }) {
     const search = h("button", { type: "button", class: "quick-button", "aria-label": "Quick Open: search destinations, dashboards and workspaces (Ctrl+K)" }, "Quick Open ", h("kbd", {}, "Ctrl K"));
     search.on = { click: () => quick.open() };
     return h("div", { class: "shell" },
-      h("nav", { "aria-label": "Main" }, h("strong", {}, "Nexus"), search, h("div", { id: "link-slot" }), h("h4", {}, "Library"), link("#/chat", "Conversation"), link("#/destinations", "Destinations"),
+      h("nav", { "aria-label": "Main" }, h("strong", {}, "Nexus"), search, h("div", { id: "link-slot" }), h("h4", {}, "Library"), link("#/chat", "Conversation"), link("#/destinations", "Destinations"), link("#/sources", "Data sources"),
         h("h4", {}, "Workspaces"), workspaces.map((w) => link(`#/w/${w.id}`, w.title)),
         h("h4", {}, "Dashboards"), dashboards.map((d) => link(`#/d/${d.id}`, d.title)), out),
       mainNode);
@@ -118,6 +120,15 @@ export function start({ getToken, onSignOut }) {
         last = "";
         put(frame(dashboards, workspaces, h("main", { id: "chat-main", "data-view": "chat" })));
         chatView = mountChat(document.getElementById("chat-main"), { call, toDom, link, getToken });
+        return;
+      }
+      if (kind === "sources") {
+        // This page keeps its own form state, so the periodic refresh must not redraw it.
+        registry = null;
+        if (sourcesView) return;
+        last = "";
+        put(frame(dashboards, workspaces, h("main", { id: "sources-main", "data-view": "sources" })));
+        sourcesView = mountSources(document.getElementById("sources-main"), { getToken, toDom });
         return;
       }
       if (kind === "destinations") {
@@ -162,7 +173,7 @@ export function start({ getToken, onSignOut }) {
       last = next;
       put(frame(dashboards, workspaces, h("main", { "data-view": workspace ? "workspace" : kind === "d" ? "dashboard" : "home", ...(workspace ? { "data-id": workspace.id } : kind === "d" ? { "data-id": id } : {}) }, main())));
     } catch (e) {
-      last = ""; registry = null;
+      last = ""; registry = null; sourcesView?.destroy(); sourcesView = null;
       const out = h("button", { type: "button" }, "Sign out");
       out.on = { click: () => onSignOut?.() };
       root.replaceChildren(toDom(h("div", { class: "signin" }, h("p", { class: "error" }, e.status === 401 ? "Please sign in again." : e.status === 403 ? "You do not have access." : "Cannot reach Nexus."), onSignOut ? out : null)));

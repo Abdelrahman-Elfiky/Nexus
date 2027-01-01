@@ -6,7 +6,7 @@ Only decisions the owner made. Each new one records date, approval and consequen
 |---|---|---|
 | 2026-12-21 | Work one task at a time: inspect, wait for approval, implement, test, review, explain, report, stop. | Owner's planning brief |
 | 2026-12-21 | No real external provider transmission until all security blockers are fixed and independently reviewed. External egress stays OFF. | Owner's planning brief and NXM-001 approval |
-| 2026-12-21 | Keep project tracking in D:\nexus-mobile\docs\project\. | NXM-001 approval |
+| 2026-12-21 | Keep project tracking in mobile\docs\project\. | NXM-001 approval |
 | 2026-12-21 | Tasks are named by descriptive titles; IDs are secondary references only. | Owner's naming instruction |
 | 2026-12-21 | Git is not initialised during “Save the Complete Project Roadmap and Security Findings”. | NXM-001 approval |
 | 2026-12-21 | The phone persists only the theme and favorite dashboard IDs, in `shared_preferences` (app-private, not encrypted). Dashboard definitions, data and filter values are never stored; filters reset on restart because the contract cannot mark a filter safe to keep. | Owner approval of the persistence plan |

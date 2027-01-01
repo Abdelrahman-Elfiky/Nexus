@@ -29,7 +29,7 @@ in `nds/render/widgets`. A new schema version needs its own reader and an entry 
 flutter pub get
 flutter analyze
 flutter test
-node tools/generate_fixtures.mjs        # rebuild demo data (reads ../nexus-poc, writes only assets/demo)
+node tools/generate_fixtures.mjs        # rebuild demo data (reads ../backend, writes only assets/demo)
 flutter build apk --debug
 ```
 

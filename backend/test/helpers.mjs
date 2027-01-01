@@ -5,6 +5,8 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { createApp, listen } from "../src/app.mjs";
 import { createSessionVerifier, createVerifier } from "../src/auth.mjs";
 import { createCommit } from "../src/commit.mjs";
+import { createMobileVerifier, mobileAudience } from "../src/mobile-auth.mjs";
+import { createNativeVerifier, combineMobileVerifiers, NATIVE_CLIENT_ID } from "../src/mobile-native-auth.mjs";
 import { ROOT, SCOPES } from "../src/config.mjs";
 import { createConsent } from "../src/consent.mjs";
 import { NEEDS } from "../src/authz.mjs";
@@ -36,7 +38,9 @@ export function enableOrg(consent, org = "org_a") {
 function give(consent, actor, kind, tier) {
   const g = (t) => { const r = consent.grant(actor, { kind, clientId: actor.clientId, tier: t, revision: consent.describe(actor, kind, actor.clientId).revision }); if (!r.ok) throw new Error(`fixture grant refused: ${r.reason}`); };
   g("T0");
-  if (tier === "T1") g("T1");
+  if (tier === "T1" || tier === "T2" || tier === "T3") g("T1");
+  if (tier === "T2" || tier === "T3") g("T2");
+  if (tier === "T3") g("T3");
 }
 export function allowChat(consent, user = "user_alice", org = "org_a", tier = "T1") {
   if (!consent.switches.on(org)) enableOrg(consent, org);
@@ -53,8 +57,8 @@ export function editors(store, pairs = ["user_alice|org_a", "user_alice|org_b", 
   store.change((d) => { for (const p of pairs) d.roles[p] ??= "editor"; });
 }
 
-export async function start(port, { hub = undefined, devLoopback = false, env = undefined, store: shared = undefined, chat = {} } = {}) {
-  const resource = `http://localhost:${port}/mcp`;
+export async function start(port, { hub = undefined, devLoopback = false, env = undefined, store: shared = undefined, chat = {}, mobileClientIds = null, nativeAudience = null, nativeWorkspace = null, publicOrigin = null, publicLimits = undefined, fingerprintKey = Buffer.alloc(32, 7) } = {}) {
+  const resource = publicOrigin ? `${publicOrigin}/mcp` : `http://localhost:${port}/mcp`;
   const members = new Set(["user_alice|org_a", "user_bob|org_b"]);
   const memberIds = new Map(); // set a key to give a re-added person a new membership ID
   mkdirSync(`${ROOT}.state`, { recursive: true }); // runtime folder, not in Git: tests create it
@@ -65,12 +69,12 @@ export async function start(port, { hub = undefined, devLoopback = false, env = 
   const verify = createVerifier({ secretKey: "sk_test_offline_dummy", publishableKey: PK, issuer: ISSUER, resource, jwtKey: KEY.publicKey });
   // The real consent service with a held instance lock and a FAKE provider identity. Sharing is still off until a test turns it on.
   const consent = createConsent({ store, lock: { held: () => true }, providerIdentity: TEST_IDENTITY });
-  const close = await listen(createApp({ verify, verifySession: createSessionVerifier({ secretKey: "sk_test_offline_dummy", issuer: ISSUER, origin: new URL(resource).origin, jwtKey: KEY.publicKey }), publishableKey: PK, isMember: async (u, o) => members.has(`${u}|${o}`) && (memberIds.get(`${u}|${o}`) ?? memberId(u, o)), store, issuer: ISSUER, resource, ...(hub ? { hub } : {}), ...(devLoopback ? { devLoopback } : {}), ...(env ? { env } : {}), consent, ...chat, log: (e, f) => { logs.push(JSON.stringify([e, f])); } }), port);
-  return { resource, store, members, memberIds, logs, verify, dir, close, consent };
+  const close = await listen(createApp({ fingerprintKey, publicLimits, verify, verifySession: createSessionVerifier({ secretKey: "sk_test_offline_dummy", issuer: ISSUER, origin: new URL(resource).origin, jwtKey: KEY.publicKey }), publishableKey: PK, isMember: async (u, o) => members.has(`${u}|${o}`) && (memberIds.get(`${u}|${o}`) ?? memberId(u, o)), store, issuer: ISSUER, resource, ...(hub ? { hub } : {}), ...(devLoopback ? { devLoopback } : {}), ...(env ? { env } : {}), consent, ...chat, ...(mobileClientIds || nativeAudience ? (() => { const oauth = mobileClientIds ? createMobileVerifier({ verify: createVerifier({ secretKey: "sk_test_offline_dummy", publishableKey: PK, issuer: ISSUER, resource: mobileAudience(resource), jwtKey: KEY.publicKey }), clientIds: mobileClientIds, store }) : null; const native = nativeAudience ? createNativeVerifier({ secretKey: "sk_test_offline_dummy", issuer: ISSUER, audience: nativeAudience, authorizedParties: ["nexus-mobile-app"], store, jwtKey: KEY.publicKey, workspaceFor: async (u) => nativeWorkspace ? nativeWorkspace(u) : [...members].filter((k) => k.startsWith(u + "|")).map((k) => k.split("|")[1])[0] }) : null; return { mobile: { clientIds: [...(mobileClientIds ?? []), ...(native ? [NATIVE_CLIENT_ID] : [])], audience: mobileAudience(resource), verify: native ? combineMobileVerifiers({ oauth, native, audience: nativeAudience }) : oauth } }; })() : {}), log: (e, f) => { logs.push(JSON.stringify([e, f])); } }), port);
+  return { resource, store, members, memberIds, logs, verify, dir, close, consent, hub };
 }
 
 export async function rpc(resource, token, method, params = {}) {
-  const res = await fetch(resource, { method: "POST", headers: { accept: "application/json, text/event-stream", "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const res = await fetch(resource, { method: "POST", headers: { connection: "close", accept: "application/json, text/event-stream", "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   const text = await res.text();
   const body = text.startsWith("{") ? JSON.parse(text) : JSON.parse(/^data: (.*)$/m.exec(text)?.[1] ?? "{}");
   return { status: res.status, headers: res.headers, body };

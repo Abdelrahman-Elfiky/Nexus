@@ -4,7 +4,7 @@ Updated 2026-12-21. **External egress: OFF. All 20 findings are OPEN.** Keep thi
 
 ## Egress state
 - src/server.mjs configures no AI provider and no provider identity, so chat text cannot be sent.
-- D:\nexus-poc\data contains only store.json: no egress-switches.json exists, which reads as off.
+- backend\data contains only store.json: no egress-switches.json exists, which reads as off.
 - MCP sharing becomes possible only if an operator runs the switch commands and a user then consents. **Do not run global-on or org-enable.**
 - These are file and code checks. Running processes were not probed over the network.
 
@@ -337,15 +337,15 @@ record 8671 assistant 2026-12-21T09:09:29.188Z
 - **Windows durability:** files are flushed, but survival of renames and new files through power loss is not established. `store.json` is not flushed at all.
 
 ## Repository integrity
-- **No git:** `D:\nexus-poc` is not a repository, so there is no status or diff. I deleted my own pre-change copy after implementing, so you have a file list but no line-by-line diff.
+- **No git:** `backend` is not a repository, so there is no status or diff. I deleted my own pre-change copy after implementing, so you have a file list but no line-by-line diff.
 - **Added (7):** `src/audit.mjs`, `consent.mjs`, `content.mjs`, `instance-lock.mjs`, `switches.mjs`, `test/consent.test.mjs`, `web/consent.js`.
 - **Modified:** the files in `src/`, `test/`, `web/` and `scripts/` needed to wire these in, plus the plan.
 - **Deleted:** no project source. Test folders and temporary files from my own runs were removed.
 - **Outside the project:** the session record shows no direct file write outside it apart from temporary and memory files. That record can't show what a script did internally.
 - **Backup `20261217-142934`:** present, both checksums OK. It predates later phases, so it is not a Phase B baseline.
-- **`D:\Nexus`:** all 425 backed-up files match. Six extra `.dart_tool` build files are not in the backup and were not recently modified.
-- **`D:\Newsletter Dashboard`:** git is clean. Its logs and output changed today at 10:49. The scheduled refresh last ran at 9:57, so I can't say what made that run.
-- **`D:\nexus-claude-client`:** `.claude\settings.local.json` changed 12/18; my file edits don't include it.
+- **`legacy\hub-agent`:** all 425 backed-up files match. Six extra `.dart_tool` build files are not in the backup and were not recently modified.
+- **the separate newsletter project:** git is clean. Its logs and output changed today at 10:49. The scheduled refresh last ran at 9:57, so I can't say what made that run.
+- **`claude-connector`:** `.claude\settings.local.json` changed 12/18; my file edits don't include it.
 - **`src/oauth-client.mjs`:** I disabled it on purpose. Until it is rewritten you have no real-Clerk tests of token lifecycle, revocation or tenant isolation. [README.md:13](README.md:13) still lists it.
 
 ## Not verified
@@ -362,7 +362,7 @@ The probe scripts are in `%USERPROFILE%\AppData\Local\Temp\claude\s\959303851676
 ~~~~text
 ## Review A: provider egress, revocation, consent isolation
 
-I changed nothing under `D:\nexus-poc`, made no network requests and started no servers. All probes are finished. They are in `%USERPROFILE%\AppData\Local\Temp\claude\s\959303851676\scratchpad\review-a\` (`lib.mjs`, `p1.mjs`, `p2.mjs`), with fake data directories beside them. They use the real consent, turn, bridge and Anthropic adapter with a fake `fetchImpl`.
+I changed nothing under `backend`, made no network requests and started no servers. All probes are finished. They are in `%USERPROFILE%\AppData\Local\Temp\claude\s\959303851676\scratchpad\review-a\` (`lib.mjs`, `p1.mjs`, `p2.mjs`), with fake data directories beside them. They use the real consent, turn, bridge and Anthropic adapter with a fake `fetchImpl`.
 
 **Bottom line:** I found no path by which the shipped `server.mjs` sends chat text to a provider. It passes no `provider` and no `providerIdentity` (`server.mjs:18-19`). MCP egress is reachable in that server once the operator switches and a user's consent are both on. I found no path in the Anthropic adapter that sends without a passing gate.
 
@@ -435,7 +435,7 @@ I changed nothing under `D:\nexus-poc`, made no network requests and started no 
 ## Appendix C: reviewer B, operator, MCP and interface (verbatim)
 
 ~~~~text
-## Read-only review B of D:\nexus-poc: areas A–E
+## Read-only review B of backend: areas A–E
 
 Nothing under the project was created, changed or deleted. I did not read data/ or secrets/, open a network port, or run the tests, admin, server or scripts. Probes are in `%USERPROFILE%\AppData\Local\Temp\claude\s\959303851676\scratchpad\review-b\` (`a.mjs`, `b.mjs`, `c.mjs`, `lock.mjs`). They import `src` in-process and use temp data directories. The lock probe used named pipes, and its child process was killed.
 

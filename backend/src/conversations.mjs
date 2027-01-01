@@ -53,6 +53,13 @@ export class ConversationStore {
     this.#change((d) => { d.conversations[id] = conv; });
     return { ok: true, value: { id, ...conv } };
   }
+  /** Account deletion: every conversation this person owns, with its messages. Returns how many were removed. */
+  removeOwnedBy(userId) {
+    let ids = [];
+    this.#change((d) => { ids = Object.entries(d.conversations).filter(([, c]) => c.ownerId === userId).map(([id]) => id); for (const id of ids) delete d.conversations[id]; });
+    for (const id of ids) this.emit(id, { type: "closed", reason: "deleted" });
+    return ids.length;
+  }
   remove(id) { this.#change((d) => { delete d.conversations[id]; }); this.emit(id, { type: "closed", reason: "deleted" }); }
 
   append(id, { role, text, status, ...extra }) {

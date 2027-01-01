@@ -13,6 +13,12 @@ export const TENANTS = [A, B, VIEWER, COLLEAGUE];
 const key = (t) => `${t.user}|${t.org}`;
 export const panel = (dashboardId) => ({ panelId: "p1", dashboardId, grid: { wide: { x: 0, y: 0, w: 6, h: 2 }, compact: { order: 0 } } });
 
+/** fetch that says WHY a socket failed (undici hides it in err.cause), so a loaded-machine loopback failure is named, not just "fetch failed". */
+async function fetchWithCause(url, init) {
+  try { return await fetch(url, init); }
+  catch (e) { const c = e?.cause; throw new Error(`${e.message} [${c?.code ?? c?.name ?? "no cause"}${c?.message ? `: ${c.message}` : ""}] ${init?.method ?? "GET"} ${new URL(url).pathname}`, { cause: e }); }
+}
+
 export async function tenants(port, options = {}) {
   const s = await start(port, options);
   s.members.clear();
@@ -29,10 +35,13 @@ export async function tenants(port, options = {}) {
   const origin = new URL(s.resource).origin;
   s.browser = (t) => browserToken(s.resource, { user: t.user, org: t.org });
   s.oauth = (t, more = {}) => sign(s.resource, { user: t.user, org: t.org, ...more });
+  // NOTE: requests here do not reuse pooled keep-alive sockets (connection: close). This test client and the server share ONE event loop; when that loop stalls
+  // for more than the keep-alive margin (a loaded machine) the server closes an idle pooled socket at the very moment the client reuses it, and a POST (which
+  // is never retried) fails with ECONNRESET/"fetch failed". That is a client-pool race, not behavior under test, and it hid real results behind noise.
   /** A browser request as this tenant (or with a raw token string, or anonymous with null). */
   s.api = async (who, method, path, body, headers = {}) => {
     const token = who === null ? null : typeof who === "string" ? who : s.browser(who);
-    const res = await fetch(new URL(path, s.resource), { method, headers: { origin, ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const res = await fetchWithCause(new URL(path, s.resource), { method, headers: { origin, connection: "close", ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     const text = await res.text();
     let json; try { json = JSON.parse(text); } catch { json = undefined; }
     return { status: res.status, text, json };

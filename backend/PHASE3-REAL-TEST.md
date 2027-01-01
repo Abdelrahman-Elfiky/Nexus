@@ -11,12 +11,12 @@ What each part proves is listed at the end of each section. Record what you see;
 
 Window 1, the harmless local test websites:
 ```powershell
-node D:\nexus-poc\test\run-frame-sites.mjs
+node backend\test\run-frame-sites.mjs
 ```
 
 Window 2, the real Nexus server with the development-only loopback switch (never set this in production; the server refuses to start if you do):
 ```powershell
-$env:NEXUS_DEV_LOOPBACK = "1"; node D:\nexus-poc\src\server.mjs
+$env:NEXUS_DEV_LOOPBACK = "1"; node backend\src\server.mjs
 ```
 Expected: a line `listening {"resource":"http://localhost:8787/mcp", ...}`.
 
@@ -58,10 +58,10 @@ This part proves, with real Clerk: sign-in, session verification, registry owner
 
 ## 2. Real Claude client (isolated)
 
-The isolated client is `D:\nexus-claude-client` (only Nexus MCP tools are allowed there). Keep Nexus running (window 2) and keep a Nexus tab with the link **enabled** as Alice.
+The isolated client is `claude-connector` (only Nexus MCP tools are allowed there). Keep Nexus running (window 2) and keep a Nexus tab with the link **enabled** as Alice.
 
 ```powershell
-cd D:\nexus-claude-client
+cd claude-connector
 ```
 ```powershell
 claude
@@ -108,7 +108,7 @@ Write down browser name and version (about page). If the prompt never appears in
 ## 4. Stop and clean up
 
 1. Ctrl+C in window 1 and window 2.
-2. In Nexus, delete the seven test destinations you added (Destinations page). They are stored in `D:\nexus-poc\data\store.json` under Alice, not the original dashboard data.
+2. In Nexus, delete the seven test destinations you added (Destinations page). They are stored in `backend\data\store.json` under Alice, not the original dashboard data.
 3. In Claude Code, type `/exit`. If you want the isolated client's tokens gone, follow the cleanup step in `REAL-CLIENT-TEST.md`.
 4. Close the private windows.
 

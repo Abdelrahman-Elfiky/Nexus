@@ -1,6 +1,6 @@
 // Nexus-side authorization changes (the part Clerk does not do).
 //   node src/admin.mjs list | viewer <userId> <orgId> | editor <userId> <orgId> | disconnect <userId> <clientId> | reconnect <userId> <clientId>
-//   node src/admin.mjs egress status | global-on | global-off | org-enable <orgId> <days> | org-disable <orgId>   (operator only)
+//   node src/admin.mjs egress status | global-on | global-off | org-enable <orgId> <days> | org-enable-standing <orgId> --i-understand-no-expiry | org-disable <orgId>   (operator only)
 //   node src/admin.mjs label <clientId>   prints the pseudonym that logs show for a client id. Offline: it reads and changes nothing.
 import { clientLabel } from "./log-safe.mjs";
 
@@ -20,10 +20,12 @@ if (cmd === "label") {
   if (action === "status") console.log(JSON.stringify(switches.status(), null, 2));
   else {
     const done = action === "global-on" ? switches.setGlobal(true) : action === "global-off" ? switches.setGlobal(false)
-      : action === "org-enable" && org ? switches.enableOrg(org, Number(days)) : action === "org-disable" && org ? switches.disableOrg(org) : null;
-    if (done === null) { console.error("usage: node src/admin.mjs egress status | global-on | global-off | org-enable <orgId> <days 1-30> | org-disable <orgId>"); process.exitCode = 2; }
+      : action === "org-enable" && org ? switches.enableOrg(org, Number(days)) : action === "org-disable" && org ? switches.disableOrg(org)
+      // A standing (no expiry) authorization for exactly ONE workspace. It needs the explicit flag and nothing else after it.
+      : action === "org-enable-standing" && org && days === "--i-understand-no-expiry" && process.argv.length === 6 ? switches.enableOrgStanding(org) : null;
+    if (done === null) { console.error("usage: node src/admin.mjs egress status | global-on | global-off | org-enable <orgId> <days 1-30> | org-enable-standing <orgId> --i-understand-no-expiry | org-disable <orgId>"); process.exitCode = 2; }
     else if (!done) { console.error("not confirmed: nothing was switched on; a switch-off may have applied without an audit line (check with: egress status)"); process.exitCode = 1; }
-    else console.log("done");
+    else console.log(action === "org-enable-standing" ? `done: standing authorization (no expiry) for workspace ${org} only; turn it off with: egress org-disable ${org}` : "done");
   }
 } else {
   const { ROOT } = await import("./config.mjs");

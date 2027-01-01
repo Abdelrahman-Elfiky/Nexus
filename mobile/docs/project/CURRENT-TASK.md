@@ -3,7 +3,7 @@
 ## Initialize Git and Establish a Safe Project Baseline
 Reference: NXM-002 · Status: IN PROGRESS, waiting for approval to commit (2026-12-21)
 
-Approved scope: local repository in D:\nexus-mobile only; no remote; show staged files, scan results, ignore changes, zz_shots_test.dart and probe script status before the first commit.
+Approved scope: local repository in mobile only; no remote; show staged files, scan results, ignore changes, zz_shots_test.dart and probe script status before the first commit.
 This task is the **mobile baseline only**. The backend baseline is a separate task, “Establish a Safe Backend Project Baseline” (reference NXM-002b): NOT APPROVED, NOT STARTED. The roadmap entry NXM-002 described both; gate G0 opens for nexus-poc code only when the backend task is done.
 
 Previous task: “Save the Complete Project Roadmap and Security Findings” (NXM-001), COMPLETE.

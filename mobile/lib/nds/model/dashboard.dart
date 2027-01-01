@@ -135,7 +135,7 @@ final class UnsupportedWidget extends NdsWidget {
 
 class NdsDashboard {
   NdsDashboard({required this.id, required this.revision, required this.title, this.description, required this.controls, required this.widgets, required this.layouts, required this.sources})
-      : _byId = {for (final w in widgets) w.id: w};
+    : _byId = {for (final w in widgets) w.id: w};
 
   final String id;
   final int revision;
@@ -166,11 +166,8 @@ class QueryResult {
   final bool truncated;
   final String? error;
 
-  factory QueryResult.fromJson(Map<String, dynamic> json) => QueryResult(
-        rows: [for (final r in (json['rows'] as List?) ?? const []) Map<String, Object?>.from(r as Map)],
-        truncated: json['truncated'] == true,
-        error: json['error'] as String?,
-      );
+  factory QueryResult.fromJson(Map<String, dynamic> json) =>
+      QueryResult(rows: [for (final r in (json['rows'] as List?) ?? const []) Map<String, Object?>.from(r as Map)], truncated: json['truncated'] == true, error: json['error'] as String?);
 }
 
 /// The `/data` answer of the backend: the control values it used and one result per binding.
@@ -181,11 +178,11 @@ class DashboardData {
   final DateTime generatedAt;
 
   factory DashboardData.fromJson(Map<String, dynamic> json, DateTime generatedAt) => DashboardData(
-        controls: {
-          for (final e in ((json['controls'] as Map?) ?? const {}).entries)
-            if (e.value != null) e.key as String: '${e.value}',
-        },
-        results: {for (final e in (json['data'] as Map).entries) e.key as String: QueryResult.fromJson(Map<String, dynamic>.from(e.value as Map))},
-        generatedAt: generatedAt,
-      );
+    controls: {
+      for (final e in ((json['controls'] as Map?) ?? const {}).entries)
+        if (e.value != null) e.key as String: '${e.value}',
+    },
+    results: {for (final e in (json['data'] as Map).entries) e.key as String: QueryResult.fromJson(Map<String, dynamic>.from(e.value as Map))},
+    generatedAt: generatedAt,
+  );
 }

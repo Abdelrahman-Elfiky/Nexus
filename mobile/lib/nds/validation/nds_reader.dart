@@ -53,29 +53,28 @@ class NdsReader {
   }
 
   NdsDashboard _parse(Map<String, dynamic> d, Map<String, String> unknown) => NdsDashboard(
-        id: d['id'] as String,
-        revision: (d['revision'] as num).toInt(),
-        title: d['title'] as String,
-        description: d['description'] as String?,
-        sources: {for (final b in (d['data'] as Map).values) (b as Map)['source'] as String},
-        controls: [for (final c in (d['controls'] as List?) ?? const []) _control(c as Map<String, dynamic>)],
-        widgets: [
-          for (final w in (d['widgets'] as List).cast<Map<String, dynamic>>())
-            unknown.containsKey(w['id']) ? UnsupportedWidget(id: w['id'] as String, originalType: unknown[w['id']]!) : _widget(w),
-        ],
-        layouts: {
-          for (final size in LayoutClass.values)
-            if ((d['layout'] as Map)[size.name] case final List rows) size: [for (final r in rows) (r as List).cast<String>()],
-        },
-      );
+    id: d['id'] as String,
+    revision: (d['revision'] as num).toInt(),
+    title: d['title'] as String,
+    description: d['description'] as String?,
+    sources: {for (final b in (d['data'] as Map).values) (b as Map)['source'] as String},
+    controls: [for (final c in (d['controls'] as List?) ?? const []) _control(c as Map<String, dynamic>)],
+    widgets: [
+      for (final w in (d['widgets'] as List).cast<Map<String, dynamic>>()) unknown.containsKey(w['id']) ? UnsupportedWidget(id: w['id'] as String, originalType: unknown[w['id']]!) : _widget(w),
+    ],
+    layouts: {
+      for (final size in LayoutClass.values)
+        if ((d['layout'] as Map)[size.name] case final List rows) size: [for (final r in rows) (r as List).cast<String>()],
+    },
+  );
 
   NdsControl _control(Map<String, dynamic> c) => NdsControl(
-        id: c['id'] as String,
-        type: ControlType.values.byName(c['type'] as String),
-        label: (c['label'] as String?) ?? c['id'] as String,
-        options: [for (final o in (c['options'] as List?) ?? const []) '$o'],
-        defaultValue: c['default'] == null ? null : '${c['default']}',
-      );
+    id: c['id'] as String,
+    type: ControlType.values.byName(c['type'] as String),
+    label: (c['label'] as String?) ?? c['id'] as String,
+    options: [for (final o in (c['options'] as List?) ?? const []) '$o'],
+    defaultValue: c['default'] == null ? null : '${c['default']}',
+  );
 
   NdsWidget _widget(Map<String, dynamic> w) {
     final id = w['id'] as String, title = w['title'] as String?, about = w['description'] as String?;
@@ -101,9 +100,9 @@ class NdsReader {
   }
 
   ValueFormat _format(String? f) => switch (f) {
-        null || 'number' => ValueFormat.number,
-        'integer' => ValueFormat.integer,
-        'percent' => ValueFormat.percent,
-        _ => ValueFormat.other,
-      };
+    null || 'number' => ValueFormat.number,
+    'integer' => ValueFormat.integer,
+    'percent' => ValueFormat.percent,
+    _ => ValueFormat.other,
+  };
 }

@@ -4,6 +4,9 @@ import { ConnectorError } from "../vendor/nexus/connectors/types.js";
 import { runQuery } from "../vendor/nexus/core/query.js";
 import { table } from "./sources.mjs";
 
+/** A "file-..." label is the pending data of a bundle proposal: it resolves only through a view that offers it, never from the catalog. The synthetic catalog, or - only when the caller passes the signed-in person's own `sources` view - that person's uploaded tables. */
+const find = (orgId, source, dataset, now, sources) => (typeof source === "string" && (source.startsWith("u_") || source.startsWith("file-")) ? sources?.table(orgId, source, dataset) : table(orgId, source, dataset, now));
+
 const PRESETS = ["24h", "7d", "30d", "90d", "1y", "all"];
 
 /** Value of each control: the viewer's choice if it is valid for that control, else the default. */
@@ -36,21 +39,21 @@ function toQuery(binding, values) {
 }
 
 /** @returns {any} rows and fields, or { error, message } */
-export function runBinding(orgId, binding, values = {}, now = Date.now()) {
-  const data = table(orgId, binding.source, binding.dataset, now);
+export function runBinding(orgId, binding, values = {}, now = Date.now(), sources = undefined) {
+  const data = find(orgId, binding.source, binding.dataset, now, sources);
   if (!data) return { error: "unknown_source" };
   try { return runQuery(data, toQuery(binding, values), { nowMs: now }); }
   catch (e) { return { error: "invalid_query", message: e instanceof ConnectorError ? e.message : "query failed" }; }
 }
 
-export function runDashboard(orgId, definition, chosen, now = Date.now()) {
+export function runDashboard(orgId, definition, chosen, now = Date.now(), sources = undefined) {
   const values = controlValues(definition, chosen);
-  return { controls: values, data: Object.fromEntries(Object.entries(definition.data).map(([name, b]) => [name, runBinding(orgId, b, values, now)])) };
+  return { controls: values, data: Object.fromEntries(Object.entries(definition.data).map(([name, b]) => [name, runBinding(orgId, b, values, now, sources)])) };
 }
 
 /** Why a definition cannot be saved: a source or field this organization does not have. */
-export function bindingProblem(orgId, definition) {
-  for (const [name, r] of Object.entries(runDashboard(orgId, definition).data)) {
+export function bindingProblem(orgId, definition, sources = undefined) {
+  for (const [name, r] of Object.entries(runDashboard(orgId, definition, {}, Date.now(), sources).data)) {
     if (r.error) return { reason: r.error, path: `$.data.${name}`, ...(r.message ? { message: r.message } : {}) };
   }
   return undefined;

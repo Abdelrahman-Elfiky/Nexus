@@ -103,8 +103,8 @@ const list = async (c) => JSON.parse((await c.client.callTool({ name: "destinati
 async function refused(c, pending) {
   await assert.rejects(pending);
   const reply = c.replies.at(-1);
-  assert.equal(reply.status, 403);
-  assert.deepEqual(JSON.parse(reply.body), { error: "forbidden" });
+  assert.equal(reply.status, 503);
+  assert.deepEqual(JSON.parse(reply.body), { error: "temporarily_unavailable" });
 }
 
 async function ready(t, options) {
@@ -197,7 +197,7 @@ test("the check inside the store lock on a first request is limited, and the loc
   const x = await nexus(t);
   let n = 0;
   x.hold = () => (++n === 2 ? new Promise(() => {}) : null);
-  await assert.rejects(connect(x), (e) => e.replies.at(-1).status === 403);
+  await assert.rejects(connect(x), (e) => e.replies.at(-1).status === 503);
   assert.equal(x.store.isSeeded(ALICE.userId, ALICE.orgId), false, "nothing was written");
   assert.deepEqual(x.ended(), ["timed_out"]);
   assert.deepEqual(await x.store.authorized(async () => ALICE, () => ({ ok: true })), { ok: true });
@@ -235,7 +235,7 @@ test("many slow requests at once: all refused, outstanding lookups stay capped, 
   assert.equal(x.held.length, MAX_PENDING_PER_PERSON, "no more lookups were started than the cap");
   assert.equal(x.ended().filter((r) => r === "too_many_pending").length, 4);
   assert.equal(x.ended().filter((r) => r === "timed_out").length, MAX_PENDING_PER_PERSON);
-  assert.ok(c.replies.slice(-calls.length).every((r) => r.status === 403 && !r.body.includes("Only")));
+  assert.ok(c.replies.slice(-calls.length).every((r) => r.status === 503 && !r.body.includes("Only")));
   assert.deepEqual(x.stats(), { pending: MAX_PENDING_PER_PERSON, waiting: 0 });
   assert.equal(x.toolRuns, 1, "only Bob's");
   await refused(c, list(c)); // while they are still outstanding, no new one is started

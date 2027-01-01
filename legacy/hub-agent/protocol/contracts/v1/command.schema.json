@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "cmdId": {
+      "type": "string",
+      "minLength": 22,
+      "maxLength": 22,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "iat": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1099511627776
+    },
+    "exp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1099511627776
+    },
+    "m": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z]+(\\.[a-zA-Z]+)+$"
+    },
+    "p": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "cmdId",
+    "iat",
+    "exp",
+    "m",
+    "p"
+  ],
+  "$id": "nexus:command-1"
+}

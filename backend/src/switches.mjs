@@ -11,13 +11,24 @@ const plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const exact = (o, keys) => plain(o) && Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
 const off = () => ({ version: 1, global: false, globalStamp: "none", orgs: {} });
 const STAMP = /^[A-Za-z0-9-]{1,64}$/;
+/** What a workspace entry may look like. A missing mode is the original timed entry; "timed" spells it out; "standing" has NO expiry field at all.
+ *  Anything else (an unknown mode, a standing entry that carries an expiry, a wrong key set, a bad timestamp) is damaged, and a damaged file means everything is off. */
+function validEntry(org, e) {
+  if (!ORG.test(org) || !plain(e)) return false;
+  const mode = Object.hasOwn(e, "mode") ? e.mode : "legacy";
+  const time = (v) => Number.isSafeInteger(v) && v > 0;
+  if (mode === "legacy") return exact(e, ["enabledAt", "expiresAt", "stamp"]) && STAMP.test(e.stamp) && Number.isSafeInteger(e.enabledAt) && Number.isSafeInteger(e.expiresAt);
+  if (mode === "timed") return exact(e, ["mode", "enabledAt", "expiresAt", "stamp"]) && typeof e.stamp === "string" && STAMP.test(e.stamp) && Number.isSafeInteger(e.enabledAt) && Number.isSafeInteger(e.expiresAt);
+  if (mode === "standing") return exact(e, ["mode", "enabledAt", "stamp"]) && typeof e.stamp === "string" && STAMP.test(e.stamp) && time(e.enabledAt);
+  return false;
+}
 
 export function createSwitches(path, { audit = null, now = Date.now, lockTimeoutMs = 30000 } = {}) {
   function read() {
     try {
       const d = JSON.parse(readFileSync(path, "utf8"));
       if (!exact(d, ["version", "global", "globalStamp", "orgs"]) || !STAMP.test(d.globalStamp) || d.version !== 1 || typeof d.global !== "boolean" || !plain(d.orgs)) return null;
-      for (const [org, e] of Object.entries(d.orgs)) if (!ORG.test(org) || !exact(e, ["enabledAt", "expiresAt", "stamp"]) || !STAMP.test(e.stamp) || !Number.isSafeInteger(e.enabledAt) || !Number.isSafeInteger(e.expiresAt)) return null;
+      for (const [org, e] of Object.entries(d.orgs)) if (!validEntry(org, e)) return null;
       return d;
     } catch { return null; }
   }
@@ -38,6 +49,9 @@ export function createSwitches(path, { audit = null, now = Date.now, lockTimeout
     const d = read(), t = now();
     if (!d || d.global !== true || !Object.hasOwn(d.orgs, orgId)) return null;
     const e = d.orgs[orgId];
+    // A standing authorization has no expiry, but it still needs the global switch (checked above) and a start time that is not in the future.
+    if (e.mode === "standing") return e.enabledAt <= t + 60000 ? `${d.globalStamp}.${e.stamp}` : null;
+    // Timed (and legacy, mode-less) entries: unchanged, including the 30-day cap.
     return e.enabledAt <= t + 60000 && t < e.expiresAt && e.expiresAt - e.enabledAt <= MAX_DAYS * DAY ? `${d.globalStamp}.${e.stamp}` : null;
   }
   return {
@@ -65,12 +79,33 @@ export function createSwitches(path, { audit = null, now = Date.now, lockTimeout
         return true;
       });
     },
-    disableOrg(orgId) {
+    /** A standing authorization for ONE workspace: no expiry until disableOrg (or the global switch) turns it off. Needs a confirmed audit line first.
+     *  Enabling it while it is already standing keeps its stamp (ends no grant); after a disable it always gets a new stamp, so nothing old is revived. */
+    enableOrgStanding(orgId, by = undefined) {
+      if (typeof orgId !== "string" || !ORG.test(orgId)) return false;
+      return change((d) => {
+        if (!audit?.append("org_enable_standing", { org: orgId, ...(by === undefined ? {} : { user: by }) })) return false;
+        const cur = Object.hasOwn(d.orgs, orgId) ? d.orgs[orgId] : null;
+        d.orgs[orgId] = cur?.mode === "standing" ? cur : { mode: "standing", enabledAt: now(), stamp: randomUUID() };
+        write(d);
+        return true;
+      });
+    },
+    disableOrg(orgId, by = undefined) {
       return change((d) => {
         delete d.orgs[orgId];
         write(d);
-        return audit?.append("org_disable", { org: orgId }) === true;
+        return audit?.append("org_disable", { org: orgId, ...(by === undefined ? {} : { user: by }) }) === true;
       });
+    },
+    /** A refused attempt to change a workspace's switch is recorded too (who, which workspace). Best effort: the refusal does not depend on it. */
+    denied(orgId, by = undefined) { return audit?.append("sharing_denied", { org: typeof orgId === "string" ? orgId : undefined, user: by }) === true; },
+    /** What the operator and the customer may be told about one workspace: its mode and whether the global switch is on. Never a stamp. */
+    describe(orgId) {
+      const d = read();
+      if (!d) return { mode: "off", global: false, active: false };
+      const e = Object.hasOwn(d.orgs, orgId) ? d.orgs[orgId] : null;
+      return { mode: e ? (e.mode === "standing" ? "standing" : "timed") : "off", global: d.global === true, active: stamp(orgId) !== null, ...(e && e.mode !== "standing" ? { expiresAt: e.expiresAt } : {}) };
     },
   };
 }

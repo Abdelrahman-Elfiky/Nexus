@@ -1,0 +1,722 @@
+{
+  "nds": 2,
+  "id": "newsletter-growth",
+  "revision": 1,
+  "title": "Newsletter Growth & Campaign Performance",
+  "description": "Subscriber growth and campaign performance across brands, from the daily, weekly and mailing files.",
+  "controls": [
+    {
+      "id": "period",
+      "type": "dateRange",
+      "label": "Period",
+      "default": "all"
+    },
+    {
+      "id": "brand",
+      "type": "select",
+      "label": "Brand",
+      "options": [
+        "Brand A",
+        "Brand B",
+        "Brand C"
+      ]
+    }
+  ],
+  "data": {
+    "kpiGrowth": {
+      "source": "file-daily",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "new_subscribers"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "aggregates": [
+        {
+          "field": "new_subscribers",
+          "fn": "sum",
+          "as": "new_total"
+        }
+      ]
+    },
+    "kpiMail": {
+      "source": "file-mailings",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "recipients",
+        "openers",
+        "clickers",
+        "unsubscribes"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "aggregates": [
+        {
+          "field": "recipients",
+          "fn": "sum",
+          "as": "sent_total"
+        },
+        {
+          "field": "openers",
+          "fn": "sum",
+          "as": "opened_total"
+        },
+        {
+          "field": "clickers",
+          "fn": "sum",
+          "as": "clicked_total"
+        },
+        {
+          "field": "unsubscribes",
+          "fn": "sum",
+          "as": "unsub_total"
+        }
+      ]
+    },
+    "kpiBase": {
+      "source": "file-weekly",
+      "dataset": "data",
+      "select": [
+        "week_start",
+        "brand",
+        "total_base"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "groupBy": [
+        "week_start"
+      ],
+      "aggregates": [
+        {
+          "field": "total_base",
+          "fn": "sum",
+          "as": "base_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "week_start",
+          "dir": "asc"
+        }
+      ]
+    },
+    "dailyTrend": {
+      "source": "file-daily",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "new_subscribers"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "groupBy": [
+        "date"
+      ],
+      "aggregates": [
+        {
+          "field": "new_subscribers",
+          "fn": "sum",
+          "as": "new_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "date",
+          "dir": "asc"
+        }
+      ],
+      "limit": 1000
+    },
+    "weeklyTrend": {
+      "source": "file-weekly",
+      "dataset": "data",
+      "select": [
+        "week_start",
+        "brand",
+        "subscribed",
+        "unsubscribed_total"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "week_start",
+        "control": "period"
+      },
+      "groupBy": [
+        "week_start"
+      ],
+      "aggregates": [
+        {
+          "field": "subscribed",
+          "fn": "sum",
+          "as": "subscribed_sum"
+        },
+        {
+          "field": "unsubscribed_total",
+          "fn": "sum",
+          "as": "unsub_sum"
+        }
+      ],
+      "sort": [
+        {
+          "field": "week_start",
+          "dir": "asc"
+        }
+      ]
+    },
+    "weeklyBase": {
+      "source": "file-weekly",
+      "dataset": "data",
+      "select": [
+        "week_start",
+        "brand",
+        "total_base"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "week_start",
+        "control": "period"
+      },
+      "groupBy": [
+        "week_start"
+      ],
+      "aggregates": [
+        {
+          "field": "total_base",
+          "fn": "sum",
+          "as": "base_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "week_start",
+          "dir": "asc"
+        }
+      ]
+    },
+    "bySource": {
+      "source": "file-daily",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "source",
+        "new_subscribers"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "groupBy": [
+        "source"
+      ],
+      "aggregates": [
+        {
+          "field": "new_subscribers",
+          "fn": "sum",
+          "as": "new_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "new_total",
+          "dir": "desc"
+        }
+      ],
+      "limit": 15
+    },
+    "byBrand": {
+      "source": "file-daily",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "new_subscribers"
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "groupBy": [
+        "brand"
+      ],
+      "aggregates": [
+        {
+          "field": "new_subscribers",
+          "fn": "sum",
+          "as": "new_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "new_total",
+          "dir": "desc"
+        }
+      ]
+    },
+    "byCampaign": {
+      "source": "file-mailings",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "campaign",
+        "recipients",
+        "openers",
+        "clickers",
+        "unsubscribes"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "groupBy": [
+        "campaign"
+      ],
+      "aggregates": [
+        {
+          "field": "recipients",
+          "fn": "sum",
+          "as": "sent_total"
+        },
+        {
+          "field": "openers",
+          "fn": "sum",
+          "as": "opened_total"
+        },
+        {
+          "field": "clickers",
+          "fn": "sum",
+          "as": "clicked_total"
+        },
+        {
+          "field": "unsubscribes",
+          "fn": "sum",
+          "as": "unsub_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "sent_total",
+          "dir": "desc"
+        }
+      ],
+      "limit": 25
+    },
+    "recentMail": {
+      "source": "file-mailings",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "campaign",
+        "mailing_id",
+        "recipients",
+        "openers",
+        "clickers",
+        "unsubscribes",
+        "complaints"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "sort": [
+        {
+          "field": "date",
+          "dir": "desc"
+        }
+      ],
+      "limit": 50
+    },
+    "sourceRows": {
+      "source": "file-daily",
+      "dataset": "data",
+      "select": [
+        "date",
+        "brand",
+        "source",
+        "new_subscribers"
+      ],
+      "filter": [
+        {
+          "field": "brand",
+          "op": "eq",
+          "control": "brand"
+        }
+      ],
+      "range": {
+        "field": "date",
+        "control": "period"
+      },
+      "groupBy": [
+        "source",
+        "brand"
+      ],
+      "aggregates": [
+        {
+          "field": "new_subscribers",
+          "fn": "sum",
+          "as": "new_total"
+        }
+      ],
+      "sort": [
+        {
+          "field": "new_total",
+          "dir": "desc"
+        }
+      ],
+      "limit": 50
+    }
+  },
+  "widgets": [
+    {
+      "id": "period-pick",
+      "type": "dateRange",
+      "title": "Period",
+      "control": "period"
+    },
+    {
+      "id": "brand-pick",
+      "type": "filter",
+      "title": "Brand",
+      "control": "brand"
+    },
+    {
+      "id": "k-new",
+      "type": "metric",
+      "title": "New subscribers",
+      "data": "kpiGrowth",
+      "value": {
+        "field": "new_total",
+        "aggregate": "sum"
+      },
+      "format": "integer"
+    },
+    {
+      "id": "k-base",
+      "type": "metric",
+      "title": "Latest total base",
+      "data": "kpiBase",
+      "value": {
+        "field": "base_total",
+        "aggregate": "last"
+      },
+      "format": "integer"
+    },
+    {
+      "id": "k-sent",
+      "type": "metric",
+      "title": "Emails sent",
+      "data": "kpiMail",
+      "value": {
+        "field": "sent_total",
+        "aggregate": "sum"
+      },
+      "format": "integer"
+    },
+    {
+      "id": "k-open",
+      "type": "metric",
+      "title": "Openers",
+      "data": "kpiMail",
+      "value": {
+        "field": "opened_total",
+        "aggregate": "sum"
+      },
+      "format": "integer"
+    },
+    {
+      "id": "k-click",
+      "type": "metric",
+      "title": "Clickers",
+      "data": "kpiMail",
+      "value": {
+        "field": "clicked_total",
+        "aggregate": "sum"
+      },
+      "format": "integer"
+    },
+    {
+      "id": "k-unsub",
+      "type": "metric",
+      "title": "Unsubscribes",
+      "data": "kpiMail",
+      "value": {
+        "field": "unsub_total",
+        "aggregate": "sum"
+      },
+      "format": "integer"
+    },
+    {
+      "id": "daily",
+      "type": "chart",
+      "title": "New subscribers per day",
+      "chart": "line",
+      "data": "dailyTrend",
+      "x": "date",
+      "y": [
+        "new_total"
+      ]
+    },
+    {
+      "id": "weekly",
+      "type": "chart",
+      "title": "Weekly subscribed vs unsubscribed",
+      "chart": "area",
+      "data": "weeklyTrend",
+      "x": "week_start",
+      "y": [
+        "subscribed_sum",
+        "unsub_sum"
+      ]
+    },
+    {
+      "id": "base",
+      "type": "chart",
+      "title": "Total subscriber base by week",
+      "chart": "line",
+      "data": "weeklyBase",
+      "x": "week_start",
+      "y": [
+        "base_total"
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "chart",
+      "title": "New subscribers by source",
+      "chart": "bar",
+      "data": "bySource",
+      "x": "source",
+      "y": [
+        "new_total"
+      ]
+    },
+    {
+      "id": "brands",
+      "type": "chart",
+      "title": "New subscribers by brand",
+      "chart": "pie",
+      "data": "byBrand",
+      "x": "brand",
+      "y": [
+        "new_total"
+      ]
+    },
+    {
+      "id": "campaigns",
+      "type": "chart",
+      "title": "Campaign opens and clicks",
+      "chart": "bar",
+      "data": "byCampaign",
+      "x": "campaign",
+      "y": [
+        "opened_total",
+        "clicked_total"
+      ]
+    },
+    {
+      "id": "campaign-table",
+      "type": "table",
+      "title": "Campaign performance",
+      "data": "byCampaign",
+      "columns": [
+        "campaign",
+        "sent_total",
+        "opened_total",
+        "clicked_total",
+        "unsub_total"
+      ]
+    },
+    {
+      "id": "source-table",
+      "type": "table",
+      "title": "Sources by brand",
+      "data": "sourceRows",
+      "columns": [
+        "source",
+        "brand",
+        "new_total"
+      ]
+    },
+    {
+      "id": "mailing-table",
+      "type": "table",
+      "title": "Recent mailings",
+      "data": "recentMail",
+      "columns": [
+        "date",
+        "brand",
+        "campaign",
+        "mailing_id",
+        "recipients",
+        "openers",
+        "clickers",
+        "unsubscribes",
+        "complaints"
+      ]
+    }
+  ],
+  "layout": {
+    "wide": [
+      [
+        "period-pick",
+        "brand-pick"
+      ],
+      [
+        "k-new",
+        "k-base",
+        "k-sent",
+        "k-open"
+      ],
+      [
+        "k-click",
+        "k-unsub"
+      ],
+      [
+        "daily",
+        "weekly"
+      ],
+      [
+        "base",
+        "brands"
+      ],
+      [
+        "sources",
+        "campaigns"
+      ],
+      [
+        "campaign-table"
+      ],
+      [
+        "source-table"
+      ],
+      [
+        "mailing-table"
+      ]
+    ],
+    "compact": [
+      [
+        "period-pick"
+      ],
+      [
+        "brand-pick"
+      ],
+      [
+        "k-new"
+      ],
+      [
+        "k-base"
+      ],
+      [
+        "k-sent"
+      ],
+      [
+        "k-open"
+      ],
+      [
+        "k-click"
+      ],
+      [
+        "k-unsub"
+      ],
+      [
+        "daily"
+      ],
+      [
+        "weekly"
+      ],
+      [
+        "base"
+      ],
+      [
+        "brands"
+      ],
+      [
+        "sources"
+      ],
+      [
+        "campaigns"
+      ],
+      [
+        "campaign-table"
+      ],
+      [
+        "source-table"
+      ],
+      [
+        "mailing-table"
+      ]
+    ]
+  }
+}

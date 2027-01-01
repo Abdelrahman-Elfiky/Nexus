@@ -30,7 +30,7 @@ void main() {
     await tab(tester, 'Library');
     expect(find.byKey(const ValueKey('library-search')), findsOneWidget);
     await tab(tester, 'Assistant');
-    expect(find.textContaining('Nothing you see here is sent'), findsOneWidget);
+    expect(find.textContaining('Nothing you see in this app is sent'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(const ValueKey('assistant-input'))).enabled, isFalse);
     await tab(tester, 'Activity');
     expect(find.text('Events'), findsOneWidget);
@@ -84,10 +84,11 @@ void main() {
     expect(find.text('No dashboards yet'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
-    final offline = FakeRepository()..failure = const OfflineException();
+    final offline = FakeRepository()..failure = const OfflineException('Cannot reach the Nexus service at nexus.example. Check your connection and try again.');
     await launch(tester, repository: offline);
     await tab(tester, 'Library');
-    expect(find.text('You are offline'), findsOneWidget);
+    expect(find.text('Cannot reach Nexus'), findsOneWidget);
+    expect(find.textContaining('Cannot reach the Nexus service at nexus.example'), findsOneWidget, reason: 'the reason, not a generic line');
     offline.failure = null;
     await tester.tap(find.text('Try again').hitTestable());
     await tester.pumpAndSettle();
@@ -132,7 +133,10 @@ void main() {
       final viewer = ViewerController(repository, 'd1');
       await viewer.setControl('region', 'North');
       await viewer.setControl('region', null);
-      expect(repository.requests, [{'region': 'North'}, {'region': ''}]);
+      expect(repository.requests, [
+        {'region': 'North'},
+        {'region': ''},
+      ]);
     });
   });
 }

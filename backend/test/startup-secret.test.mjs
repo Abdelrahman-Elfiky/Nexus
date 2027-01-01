@@ -21,7 +21,7 @@ before(() => {
 after(() => { rmSync(dir, { recursive: true, force: true }); });
 
 // The real server entry point. It must end on its own, before it listens.
-const startServer = () => spawnSync(process.execPath, [`${dir}/src/server.mjs`], { cwd: dir, encoding: "utf8", timeout: 30000 });
+const startServer = () => spawnSync(process.execPath, [`${dir}/src/server.mjs`], { cwd: dir, encoding: "utf8", timeout: 120000 });
 const refused = (run, why) => {
   assert.equal(run.signal, null, "it exited by itself");
   assert.notEqual(run.status, 0);

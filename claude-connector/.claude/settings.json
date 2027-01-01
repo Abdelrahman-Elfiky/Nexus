@@ -1,0 +1,18 @@
+{
+  "disableClaudeAiConnectors": true,
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "Agent", "Artifact", "Bash", "PowerShell", "Read", "Edit", "Write", "NotebookEdit", "Glob", "Grep", "LSP", "Monitor", "REPL",
+      "WebFetch", "WebSearch", "Skill", "Workflow", "SendMessage", "SendUserFile", "RemoteTrigger", "CronCreate", "ScheduleWakeup",
+      "EnterWorktree", "ReadMcpResourceTool",
+      "mcp__Claude_Browser", "mcp__claude-in-chrome", "mcp__computer-use", "mcp__terminal", "mcp__scheduled-tasks", "mcp__claude-artifacts",
+      "mcp__ccd_session", "mcp__ccd_session_mgmt", "mcp__ccd_directory", "mcp__ccd_settings", "mcp__ccd_host", "mcp__ccd_connectors"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/only-nexus.mjs\"" }] }
+    ]
+  }
+}

@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "ttlSeconds": {
+    "read": 120,
+    "change": 60,
+    "sensitive": 60
+  },
+  "clockSkewSeconds": 30,
+  "approvalTtlSeconds": 120,
+  "methods": [
+    {
+      "name": "source.list",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "source.describe",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "source.update",
+      "class": "change",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "source.remove",
+      "class": "sensitive",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "dashboard.list",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "dashboard.get",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "dashboard.create",
+      "class": "change",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "nexus:dashboard-2"
+          },
+          "baseRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483648
+          }
+        },
+        "required": [
+          "definition"
+        ]
+      }
+    },
+    {
+      "name": "dashboard.update",
+      "class": "change",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "nexus:dashboard-2"
+          },
+          "baseRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483648
+          }
+        },
+        "required": [
+          "definition"
+        ]
+      }
+    },
+    {
+      "name": "dashboard.delete",
+      "class": "sensitive",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "workspace.list",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "workspace.get",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "workspace.create",
+      "class": "change",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "nexus:workspace-1"
+          },
+          "baseRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483648
+          }
+        },
+        "required": [
+          "definition"
+        ]
+      }
+    },
+    {
+      "name": "workspace.update",
+      "class": "change",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "nexus:workspace-1"
+          },
+          "baseRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483648
+          }
+        },
+        "required": [
+          "definition"
+        ]
+      }
+    },
+    {
+      "name": "workspace.delete",
+      "class": "sensitive",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "data.subscribe",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dashboard": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "controls": {
+            "type": "object",
+            "maxProperties": 10,
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_-]*$"
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 200,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "name": "data.unsubscribe",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dashboard": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "name": "data.refresh",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dashboard": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "dashboard"
+        ]
+      }
+    },
+    {
+      "name": "action.list",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "action.invoke",
+      "class": "sensitive",
+      "minRole": "operator",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "source",
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "approval.list",
+      "class": "read",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "approval.decide",
+      "class": "sensitive",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "approve": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "approve"
+        ]
+      }
+    },
+    {
+      "name": "grant.list",
+      "class": "read",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "grant.set",
+      "class": "sensitive",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "hidden",
+              "schema",
+              "aggregates",
+              "rows"
+            ]
+          },
+          "expiresInSec": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000
+          }
+        },
+        "required": [
+          "principal",
+          "source",
+          "level"
+        ]
+      }
+    },
+    {
+      "name": "device.list",
+      "class": "read",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "device.revoke",
+      "class": "sensitive",
+      "minRole": "admin",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "event.list",
+      "class": "read",
+      "minRole": "viewer",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

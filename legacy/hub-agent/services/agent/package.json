@@ -1,0 +1,29 @@
+{
+  "name": "@nexus/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nexus Agent \u00e2\u20ac\u201d runs next to the user's projects, connects outbound to a Nexus hub, enforces permissions",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "nexus-agent": "dist/cli.js",
+    "nexus-hook": "dist/hook-relay.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.build.json && vitest run",
+    "start": "node dist/cli.js run"
+  },
+  "dependencies": {
+    "@nexus/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@nexus/hub": "workspace:*",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "license": "Apache-2.0"
+}

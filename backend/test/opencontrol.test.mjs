@@ -78,7 +78,7 @@ test("navigation handlers are independent of the viewer: they still need a conne
   const oauth = sign(s.resource, { user: "user_alice", org: "org_a" });
   const list = await rpc(s.resource, oauth, "tools/list");
   const names = list.body.result.tools.map((t) => t.name);
-  assert.deepEqual(names.sort(), ["destination_list", "nexus_status"], "navigation actions are not offered to an outside program");
+  assert.deepEqual(names.sort(), ["dashboard_overview", "destination_list", "nexus_status", "propose_dashboard", "propose_source", "schema_get", "user_source_list"], "navigation actions are not offered to an outside program");
   const dest = await (await api(alice, "POST", "/api/destinations", { name: "Board", url: "https://board.example.com/" })).json();
   const r = await tool(s.resource, oauth, "destination_open", { destinationId: dest.id });
   assert.match(JSON.stringify(r), /no_active_session/, "with no tab linked nothing moves");

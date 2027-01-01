@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  clerk_auth: 0.0.18-beta
   flutter:
     sdk: flutter
   material_ui: ^1.1.0

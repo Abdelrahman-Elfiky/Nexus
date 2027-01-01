@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEBUG BUILDS ONLY (this file lives in src/debug and is not packaged into release builds).
+     Plain HTTP is allowed to the hostname "localhost" and nothing else: that is the USB `adb reverse` tunnel to the development backend. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
