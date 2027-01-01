@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus — design mockup (fake data)</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f9;--panel:#fff;--sunk:#eef0f4;--ink:#12141a;--ink2:#4c5364;--muted:#6b7285;--line:#e3e6ec;--accent:#4f46e5;--accent-ink:#fff;--soft:#eeedfd;--good:#0a7a33;--warn:#9a5b00;--bad:#c02b2b;--series:#2a78d6;--shadow:0 1px 2px #1014200d,0 8px 24px #10142014}
+[data-theme=dark]{color-scheme:dark;--bg:#0d0e12;--panel:#16181e;--sunk:#1e2129;--ink:#f0f1f5;--ink2:#bcc2d0;--muted:#8f96a8;--line:#272b35;--accent:#8b85ff;--accent-ink:#0d0e12;--soft:#23213f;--good:#4cc36f;--warn:#e0a33a;--bad:#f07171;--series:#3987e5;--shadow:0 1px 2px #0006,0 12px 32px #0008}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);height:100dvh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{padding:7px 14px;border:1px solid var(--line);background:var(--panel);font-weight:550}
+.btn:hover{background:var(--sunk)}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr) auto;height:100dvh}
+.side{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:2px 8px 14px}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;text-align:left;color:var(--ink2);font-weight:520}
+.nav:hover{background:var(--sunk)}.nav[aria-current=page]{background:var(--soft);color:var(--ink)}
+.nav i{font-style:normal;width:18px;text-align:center;flex:none}
+.label{font-size:12px;color:var(--muted);padding:14px 9px 4px;font-weight:600}
+.foot{margin-top:auto;padding:10px 9px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:7px}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel);min-height:54px}
+.search{flex:1;max-width:420px;text-align:left;color:var(--muted);border:1px solid var(--line);padding:6px 12px;background:var(--bg);white-space:nowrap;overflow:hidden}
+kbd{font:12px system-ui;border:1px solid var(--line);border-radius:4px;padding:0 5px;float:right}
+.spacer{flex:1}
+.view{flex:1;overflow:auto;padding:28px clamp(16px,3vw,40px) 90px}
+h1{font-size:24px;letter-spacing:-.02em;line-height:1.25}h2{font-size:15px;margin:28px 0 12px}
+.sub{color:var(--muted);margin-top:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left}
+button.card:hover{box-shadow:var(--shadow);transform:translateY(-1px);transition:.15s}
+.card b{display:block;font-size:15px}.card small{color:var(--muted)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px;font-size:12px;color:var(--ink2);margin-top:10px}
+.tabs{display:flex;gap:4px;padding:6px 12px 0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{padding:6px 12px;border-radius:8px 8px 0 0;color:var(--muted);white-space:nowrap}.tab[aria-selected=true]{color:var(--ink);background:var(--bg);font-weight:600}
+.host{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame{flex:1;overflow:auto;padding:20px;background:var(--bg)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:16px 0}
+.kpi span{color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:28px;font-weight:650}.kpi em{font-style:normal;font-size:12px;color:var(--good)}
+svg text{fill:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.center{height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px}
+.center .icon{width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.center p{max-width:380px;color:var(--muted)}
+.skel{height:90px;border-radius:12px;background:var(--sunk);animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.45}}
+.log{width:300px;border-left:1px solid var(--line);background:var(--panel);padding:16px;overflow:auto}
+.log.closed{display:none}
+.event{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.event small{display:block;color:var(--muted)}
+.ok{color:var(--good)}.no{color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:5;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.toast button{color:inherit;text-decoration:underline}
+.demo{position:fixed;right:12px;bottom:12px;background:var(--panel);border:1px dashed var(--accent);border-radius:10px;padding:6px 8px;display:flex;gap:6px;align-items:center;font-size:12px;z-index:4;box-shadow:var(--shadow)}
+.demo select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:#0007}
+.field{display:block;margin:12px 0;font-weight:550}.field input,.field select{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.hit{display:block;width:100%;text-align:left;padding:9px}.hit:hover,.hit:focus{background:var(--soft)}
+.seg{display:inline-flex;gap:2px;background:var(--sunk);padding:3px;border-radius:10px;margin-top:14px}.seg button{padding:4px 12px}.seg button[aria-pressed=true]{background:var(--panel);font-weight:650;box-shadow:var(--shadow)}
+.link{font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;padding:2px}
+.stamp{font-size:12px;color:var(--good);margin-bottom:8px}.err{color:var(--bad);font-size:13px;font-weight:600;margin-top:4px}
+.fakewin{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0}.fakewin div{background:var(--sunk);padding:6px 10px;font-size:12px}.fakewin p{padding:22px;text-align:center;color:var(--muted)}
+dialog ul{padding-left:18px;color:var(--ink2);font-size:13px}
+.bottom{display:none}[hidden]{display:none!important}
+@media(max-width:1100px){.app{grid-template-columns:64px minmax(0,1fr) auto}.side span,.side .label,.foot{display:none}.nav{justify-content:center}.log{position:fixed;right:0;top:0;bottom:0;z-index:3;box-shadow:var(--shadow)}}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);z-index:3}.bottom .nav{flex-direction:column;gap:0;font-size:11px}.demo{bottom:60px}.toast{bottom:112px;white-space:normal;width:92vw}.host,.wide{display:none}.top{padding:9px 8px;gap:4px}.log{width:min(320px,90vw)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;transform-origin:center}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+  <aside class="log closed" id="log" aria-label="Claude activity"></aside>
+</div>
+<nav class="bottom" id="bottom"></nav>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="demo"><button class="btn" id="claude">▶ Simulate Claude</button><label class="wide">State <select id="state"><option value="ok">Normal</option><option value="first">First use</option><option value="loading">Loading</option><option value="signin">Sign-in needed</option><option value="blocked">Framing blocked</option><option value="offline">Offline</option><option value="expired">Session expired</option><option value="error">Error</option></select></label></div>
+<dialog id="palette" aria-label="Command search"><label class="field">Go to<input id="query" autocomplete="off" placeholder="Search destinations and pages"></label><div id="hits"></div></dialog>
+<dialog id="add"><form method="dialog"><h1>Add destination</h1>
+  <label class="field">Name<input name="n" required maxlength="60" placeholder="Sales overview" aria-describedby="nameError"></label><p class="err" id="nameError" role="alert" hidden></p>
+  <label class="field">Address<input name="u" type="url" required pattern="https://.+" placeholder="https://example.com"></label>
+  <label class="field">How it opens<select name="m"><option value="frame">Inside Nexus (the site allows it)</option><option value="window">In a separate window</option></select></label>
+  <div class="actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Add</button></div></form></dialog>
+<dialog id="sep" aria-labelledby="sepTitle"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const sites=[{n:"Newsletter Growth",h:"newsletter.example.com",m:"frame"},{n:"Sales Overview",h:"sales.example.com",m:"frame"},{n:"Support Desk",h:"support.example.net",m:"window"}];
+const events=[{t:"09:41",x:"Opened Sales Overview",r:"ok"},{t:"09:12",x:"Listed destinations",r:"ok"}];
+let page="home",current=0,state="ok",open=[0,1],picked=null,range=30,loadSeq=0;
+const loads={};
+const DASHBOARDS={orders:{n:"Orders overview",u:"Today 09:30",k:[["Orders",1284],["Revenue (€)",38520],["Refunds",37]],c:"Orders per week",v:[210,260,240,310,290,340],rows:[["North",512],["South",431],["East",341]],col:["Region","Orders"]},
+  tickets:{n:"Support tickets",u:"Today 08:05",k:[["Open tickets",12],["Closed",148],["First reply (hours)",6]],c:"Tickets opened per week",v:[34,28,41,30,22,26],rows:[["High",9],["Normal",57],["Low",94]],col:["Priority","Tickets"]},
+  health:{n:"Service health",u:"Yesterday",k:[["Services healthy",4],["Incidents",2],["Deployments",19]],c:"Deployments per week",v:[3,5,2,4,3,2],rows:[["api",99],["web",100],["worker",98]],col:["Service","Uptime %"]}};
+const WORKSPACES={monday:{n:"Monday review",d:["orders","tickets","health"]},support:{n:"Support desk",d:["tickets","health"]}};
+// Flows (orders, tickets) grow with the period; levels (open tickets, reply time, healthy services) do not.
+const LEVEL=["Open tickets","First reply (hours)","Services healthy"];
+const num=(label,v)=>Math.round(LEVEL.includes(label)?v:v*range/30).toLocaleString("en-US");
+function bars(title,values){
+  const top=Math.ceil(Math.max(...values)*1.15);
+  return `<svg viewBox="0 0 600 190" width="100%" role="img" aria-label="${title}: ${values.join(", ")}">${[0,.5,1].map(f=>`<line x1="40" x2="600" y1="${160-f*140}" y2="${160-f*140}" stroke="var(--line)"/><text x="34" y="${164-f*140}" text-anchor="end">${Math.round(top*f)}</text>`).join("")}${values.map((v,i)=>{const w=560/values.length,x=40+i*w+w/2-14,h=v/top*140;return `<path d="M${x} 160V${164-h}q0-4 4-4h20q4 0 4 4V160Z" fill="var(--series)"><title>Week ${i+1}: ${v}</title></path><text x="${x+14}" y="178" text-anchor="middle">W${i+1}</text>`}).join("")}</svg>`;
+}
+const weeks=d=>range===7?d.v.slice(-1):range===30?d.v.slice(-4):d.v;
+function dashboards(){
+  const back='<button class="btn" data-page="dash">‹ All dashboards</button>';
+  if(picked&&picked.type==="dash"){const d=DASHBOARDS[picked.id];return `${back}<h1 style="margin-top:14px">${d.n}</h1><p class="sub">Invented data · updated ${d.u}</p>
+    <div class="seg" role="group" aria-label="Period">${[7,30,90].map(r=>`<button data-range="${r}" aria-pressed="${r===range}">${r} days</button>`).join("")}</div>
+    <div class="kpis">${d.k.map(([l,v])=>`<div class="card kpi"><span>${l}</span><strong>${num(l,v)}</strong></div>`).join("")}</div>
+    <div class="card"><b>${d.c}</b>${bars(d.c,weeks(d))}</div><h2>Breakdown, last 30 days</h2><div class="card scroll"><table><tr><th>${d.col[0]}</th><th>${d.col[1]}</th></tr>${d.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`}
+  if(picked&&picked.type==="ws"){const w=WORKSPACES[picked.id];return `${back}<h1 style="margin-top:14px">${w.n}</h1><p class="sub">Workspace · ${w.d.length} dashboards side by side · last 30 days</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin-top:16px">${w.d.map(id=>{const d=DASHBOARDS[id];return `<section class="card"><button class="link" data-dash="${id}">${d.n}</button><div class="kpi"><span>${d.k[0][0]}</span><strong>${d.k[0][1].toLocaleString("en-US")}</strong></div>${bars(d.c,d.v.slice(-4))}</section>`}).join("")}</div>`}
+  return `<h1>Dashboards</h1><p class="sub">Dashboards Claude builds from your data sources. All data here is invented.</p><h2>All dashboards</h2><div class="card scroll"><table><tr><th>Name</th><th>Updated</th></tr>${Object.entries(DASHBOARDS).map(([id,d])=>`<tr><td><button class="link" data-dash="${id}">${d.n}</button></td><td>${d.u}</td></tr>`).join("")}</table></div><h2>Workspaces</h2><div class="grid">${workspaceCards()}</div>`;
+}
+const workspaceCards=()=>Object.entries(WORKSPACES).map(([id,w])=>`<button class="card" data-ws="${id}"><b>${w.n}</b><small>${w.d.length} dashboards</small></button>`).join("");
+const nameKey=n=>n.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+
+// Reload is simulated: a short loading state, then fresh invented figures and a time stamp.
+function reload(){
+  if(sites[current].m==="window")return separate(true);
+  const i=current,seq=++loadSeq;state="loading";$("state").value=state;render();
+  setTimeout(()=>{if(seq!==loadSeq||current!==i||state!=="loading")return;const n=(loads[i]?.n||0)+1;loads[i]={n,at:new Date().toLocaleTimeString("en-GB")};state="ok";$("state").value="ok";render()},900);
+}
+function separate(reloading){
+  const s=sites[current];
+  $("sep").innerHTML=`<h1 id="sepTitle">${reloading?"Reload a separate window":"Open separately"} <span class="badge">Simulated</span></h1><p class="sub">No window opens in this mockup.</p>
+  <div class="fakewin"><div>🔒 ${esc(s.h)}</div><p>${esc(s.n)} would ${reloading?"load again":"load"} here, in its own browser window.</p></div>
+  <ul><li>Nexus could not see inside that window or tell whether the page loaded.</li><li>A window that Claude asks for may be blocked until you allow popups or click.</li><li>You sign in on the site itself. That sign-in might not carry over to the view inside Nexus.</li></ul>
+  <form method="dialog" class="actions"><button class="btn primary">Got it</button></form>`;
+  $("sep").showModal();
+}
+const PAGES=[["home","⌂","Home"],["sites","◫","Destinations"],["dash","▦","Dashboards"],["activity","✦","Activity"]];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const navButton=([id,icon,name])=>`<button class="nav" data-page="${id}" title="${name}" ${page===id?'aria-current="page"':""}><i aria-hidden="true">${icon}</i><span>${name}</span></button>`;
+const topbar=(extra="")=>`<header class="top">${extra||`<button class="search" data-do="search">Search or jump to… <kbd class="wide">Ctrl K</kbd></button><span class="spacer"></span>`}<button class="btn" data-do="theme" aria-label="Switch theme">◐</button><button class="btn" data-do="log" aria-label="Claude activity">✦</button></header>`;
+const card=(s,i)=>`<button class="card" data-open="${i}"><b>${esc(s.n)}</b><small>${esc(s.h)}</small><br><span class="badge">${s.m==="frame"?"Opens inside Nexus":"Opens in a window"}</span></button>`;
+const message=(icon,title,text,button,act)=>`<div class="center"><div class="icon" aria-hidden="true">${icon}</div><h1>${title}</h1><p>${text}</p><button class="btn primary" data-do="${act}">${button}</button></div>`;
+
+function fakeSite(s){
+  const l=loads[current],bump=l?l.n:0;
+  const v=[42,55,49,63,71,68,82,77,90,96,88,104+bump*3];
+  return `${l?`<p class="stamp" role="status">✓ Reloaded at ${l.at} · reload ${l.n} (simulated)</p>`:""}<h1>${esc(s.n)}</h1><p class="sub">Invented figures standing in for the framed website. The site keeps its own design.</p>
+  <div class="kpis">${[["Subscribers",(48210+bump*12).toLocaleString("en-US"),"▲ 2.4% this week"],["Open rate","41.8%","▲ 0.6 pt"],["Click rate","3.92%","▲ 0.2 pt"]].map(k=>`<div class="card kpi"><span>${k[0]}</span><strong>${k[1]}</strong><em>${k[2]}</em></div>`).join("")}</div>
+  <div class="card"><b>New subscribers per week</b><svg viewBox="0 0 600 190" width="100%" role="img" aria-label="Weekly new subscribers rising from 420 to 1040">
+  ${[0,400,800,1200].map(g=>`<line x1="40" x2="600" y1="${160-g/8}" y2="${160-g/8}" stroke="var(--line)"/><text x="34" y="${164-g/8}" text-anchor="end">${g}</text>`).join("")}
+  ${v.map((n,i)=>{const x=56+i*45,y=160-n*1.25;return `<path d="M${x} 160V${y+4}q0-4 4-4h16q4 0 4 4V160Z" fill="var(--series)"><title>Week ${i+1}: ${n*10}</title></path><text x="${x+12}" y="178" text-anchor="middle">W${i+1}</text>`}).join("")}</svg></div>
+  <h2>Top campaigns</h2><div class="card scroll"><table><tr><th>Campaign</th><th>Recipients</th><th>Click rate</th></tr><tr><td>Spring digest</td><td>12,480</td><td>5.1%</td></tr><tr><td>Product notes</td><td>9,302</td><td>4.4%</td></tr><tr><td>Weekly brief</td><td>15,977</td><td>3.6%</td></tr></table></div>`;
+}
+
+function viewer(){
+  const s=sites[current];
+  const bar=`<button class="btn" data-page="home" aria-label="Back">‹</button><button class="btn" data-do="reload" aria-label="Reload">⟳</button><div style="min-width:0"><b>${esc(s.n)}</b><div class="host">🔒 ${esc(s.h)}</div></div><span class="spacer"></span><button class="btn" data-do="window" aria-label="Open separately (simulated)"><span class="wide">Open separately </span>↗</button>`;
+  let body;
+  if(state==="loading")body=`<div class="frame" aria-busy="true"><div class="kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel" style="height:220px"></div></div>`;
+  else if(state==="signin")body=message("🔑",`Sign in to ${esc(s.h)}`,"The sign-in box belongs to the website. Nexus never sees or stores your password.","Open sign-in in a new tab","window");
+  else if(state==="blocked"||s.m==="window")body=message("↗","This site opens in its own window","It does not allow other pages to display it, and Nexus respects that.","Open window","window");
+  else if(state==="error")body=message("!","The site did not load","Check your connection or the site's status. Nothing was changed.","Try again","reload");
+  else body=`<div class="frame">${fakeSite(s)}</div>`;
+  return topbar(bar)+`<div class="tabs" role="tablist">${open.map(i=>`<button class="tab" role="tab" aria-selected="${i===current}" data-open="${i}">${esc(sites[i].n)}</button>`).join("")}</div>`+body;
+}
+
+function content(){
+  if(state==="expired")return message("⏱","Your session ended","Sign in again to continue. Open destinations are hidden until you do.","Sign in","normal");
+  if(state==="first")return topbar()+`<div class="view">${message("＋","Add your first destination","Register a website or dashboard, then ask Claude to open it.","Add destination","add")}</div>`;
+  if(page==="view")return viewer();
+  const banner=state==="offline"?`<div class="card" style="margin-bottom:16px"><b class="no">⚠ Claude link offline</b><small>You can still browse. Commands resume when the connection returns.</small></div>`:"";
+  const body={
+    home:`<h1>Good morning</h1><p class="sub">Ask Claude: “Open my Newsletter Growth dashboard.”</p><h2>Pinned</h2><div class="grid">${sites.map(card).join("")}</div><h2>Workspaces</h2><div class="grid">${workspaceCards()}</div>`,
+    sites:`<h1>Destinations</h1><p class="sub">Only you add addresses. Claude can open them, never add them.</p><p style="margin:16px 0"><button class="btn primary" data-do="add">Add destination</button></p><div class="card scroll"><table><tr><th>Name</th><th>Address</th><th>Opens</th></tr>${sites.map((s,i)=>`<tr><td><button class="btn" data-open="${i}">${esc(s.n)}</button></td><td>${esc(s.h)}</td><td>${s.m==="frame"?"Inside":"Window"}</td></tr>`).join("")}</table></div>`,
+    dash:dashboards(),
+    activity:`<h1>Activity</h1><p class="sub">What Claude asked Nexus to do. The conversation stays in Claude Desktop.</p><div class="card" style="margin-top:16px">${history()}</div>`
+  }[page];
+  return topbar()+`<div class="view">${banner}${body}</div>`;
+}
+const history=()=>events.map(e=>`<div class="event"><span class="${e.r==="ok"?"ok":"no"}">${e.r==="ok"?"✓":"⚠"}</span> ${esc(e.x)}<small>${e.t} · Claude</small></div>`).join("");
+
+function render(){
+  $("side").innerHTML=`<div class="brand"><div class="logo">N</div><span>Nexus</span></div>${PAGES.map(navButton).join("")}<div class="label">Destinations</div>${state==="first"?"":sites.map((s,i)=>`<button class="nav" data-open="${i}" title="${esc(s.n)}" ${page==="view"&&current===i?'aria-current="page"':""}><i aria-hidden="true">${esc(s.n[0])}</i><span>${esc(s.n)}</span></button>`).join("")}<div class="foot"><span class="dot" style="background:var(--${state==="offline"?"warn":"good"})"></span>${state==="offline"?"Claude link offline":"Claude link ready"}<br>Demo organisation</div>`;
+  $("bottom").innerHTML=PAGES.map(navButton).join("");
+  $("main").innerHTML=content();
+  $("log").innerHTML=`<div style="display:flex;justify-content:space-between"><b>Claude activity</b><button data-do="log" aria-label="Close">✕</button></div>${history()}`;
+}
+function show(i){loadSeq++;current=i;page="view";state=state==="offline"?"offline":"ok";if(!open.includes(i))open.push(i);$("state").value=state;render()}
+function toast(text){const t=$("toast");t.innerHTML=`<span>${esc(text)}</span><button data-do="back">Back</button>`;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000)}
+function hits(){const q=$("query").value.toLowerCase();$("hits").innerHTML=[...sites.map((s,i)=>({n:s.n,a:`data-open="${i}"`})),...Object.entries(DASHBOARDS).map(([id,d])=>({n:d.n,a:`data-dash="${id}"`})),...Object.entries(WORKSPACES).map(([id,w])=>({n:w.n,a:`data-ws="${id}"`})),...PAGES.map(p=>({n:p[2],a:`data-page="${p[0]}"`}))].filter(x=>x.n.toLowerCase().includes(q)).map(x=>`<button class="hit" ${x.a}>${esc(x.n)}</button>`).join("")||"<p class='sub'>No match</p>"}
+function search(){$("query").value="";hits();$("palette").showModal()}
+
+addEventListener("click",e=>{
+  const b=e.target.closest("[data-page],[data-open],[data-do],[data-dash],[data-ws],[data-range]");
+  if(e.target===$("palette"))$("palette").close();
+  if(!b)return;
+  $("palette").close();
+  if(b.dataset.open!==undefined)return show(+b.dataset.open);
+  if(b.dataset.dash||b.dataset.ws){picked=b.dataset.dash?{type:"dash",id:b.dataset.dash}:{type:"ws",id:b.dataset.ws};page="dash";state=state==="offline"?"offline":"ok";$("state").value=state;render();return document.querySelector(".view").scrollTo(0,0)}
+  if(b.dataset.range){range=+b.dataset.range;render();return document.querySelector(`[data-range="${range}"]`).focus()}
+  if(b.dataset.page){page=b.dataset.page;picked=null;return render()}
+  const d=b.dataset.do;
+  if(d==="theme")document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  else if(d==="log")$("log").classList.toggle("closed");
+  else if(d==="search")search();
+  else if(d==="add")$("add").showModal();
+  else if(d==="back"){$("toast").hidden=true;page="home";render()}
+  else if(d==="window")separate(false);
+  else if(d==="reload")reload();
+  else if(d==="normal"){state="ok";$("state").value="ok";render()}
+});
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(!$("palette").open)search()}
+  if(e.key==="Enter"&&e.target===$("query")){e.preventDefault();$("hits").querySelector("button")?.click()}});
+$("query").addEventListener("input",hits);
+$("state").addEventListener("change",e=>{state=e.target.value;if(["loading","signin","blocked","error"].includes(state))page="view";if(state==="ok"||state==="offline")page="home";render()});
+$("claude").addEventListener("click",()=>{
+  if(state==="offline")return toast("Claude gets “no active session” while the link is offline");
+  show(0);events.unshift({t:new Date().toTimeString().slice(0,5),x:"Opened "+sites[0].n,r:"ok"});render();toast("Opened by Claude: "+sites[0].n)});
+const nameInput=$("add").querySelector("[name=n]");
+function checkName(){
+  const key=nameKey(nameInput.value),clash=sites.find(s=>nameKey(s.n)===key);
+  const problem=!nameInput.value?"":!key?"Enter a name.":clash?`A destination named “${clash.n}” already exists. Names must be unique so that Claude opens the right one.`:"";
+  nameInput.setCustomValidity(problem);nameInput.setAttribute("aria-invalid",String(!!problem));
+  $("nameError").textContent=problem;$("nameError").hidden=!problem;
+}
+nameInput.addEventListener("input",checkName);
+$("add").addEventListener("close",()=>{const f=$("add").querySelector("form");if($("add").returnValue==="save"){sites.push({n:f.n.value.trim().replace(/\s+/g," "),h:new URL(f.u.value).host,m:f.m.value});state="ok";$("state").value="ok";page="sites";render()}f.reset();checkName();$("add").returnValue=""});
+document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+render();
+</script>
+</body>
+</html>

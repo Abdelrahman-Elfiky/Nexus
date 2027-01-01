@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "allowJs": true, "checkJs": true, "noEmit": true, "module": "nodenext", "moduleResolution": "nodenext", "target": "es2023",
+    "strict": false, "skipLibCheck": true, "types": ["node"], "typeRoots": ["D:/Nexus/node_modules/@types"] },
+  "include": ["src/**/*.mjs", "test/**/*.mjs"]
+}

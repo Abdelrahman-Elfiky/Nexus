@@ -1,0 +1,5 @@
+{
+  "publishableKey": "pk_test_ZXhhbXBsZS1hcHAtMDAwMC5jbGVyay5hY2NvdW50cy5kZXYk",
+  "scriptClientId": "REPLACE_WITH_YOUR_SCRIPT_OAUTH_CLIENT_ID",
+  "port": 8787
+}
