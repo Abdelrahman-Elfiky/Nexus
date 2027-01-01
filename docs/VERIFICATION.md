@@ -19,8 +19,7 @@ What was actually run, on what, and what was **not**. Nothing here is simulated.
 
 Problems found by this run and fixed in the repository: an old `java` on `PATH` hid the JDK 17 that Gradle uses; two backend tests read the git-ignored `backend/data` folder that does not exist after a clone; one SQLite timing limit was too tight when the whole suite runs in parallel (it passes alone in about 45 ms); one unused import in a Flutter test.
 
-Reliability note (honest): the backend suite is load-sensitive when it runs all test files in parallel. Across five full runs in the clean clone the failures were: 77 (missing packages, before 
-pm ci), 4, 1, 3, 1 and finally 0. Every failing test passed when run alone. The causes found and fixed were a missing git-ignored ackend/data folder (2 tests), a wall-clock limit on the SQLite point-change test (now 250 ms, it takes about 10-45 ms alone), and an unhandled socket error in the `supervisor-runtime` foreign-port test. `laptop-sources` failed once under load and passed alone; it was not changed. If a test fails on a busy machine, re-run that file alone (`node --test test/<file>`) before treating it as a real failure.
+Reliability note (honest): the backend suite is load-sensitive when it runs all test files in parallel. Across the full runs in the clean clone the failure counts were: 77 (packages missing, before `npm ci`), 4, 1, 3, 1 and finally 0. Every failing test passed when run alone. Causes found and fixed: a missing git-ignored `backend/data` folder (2 tests), a wall-clock limit on the SQLite point-change test (now 250 ms; it takes about 10-45 ms alone), and an unhandled socket error in the `supervisor-runtime` foreign-port test. `laptop-sources` failed once under load and passed alone; it was not changed. If a test fails on a busy machine, re-run that file alone (`node --test test/<file>`) before treating it as a real failure.
 
 ## NOT tested (do not assume these work)
 
